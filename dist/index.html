@@ -18,13 +18,14 @@
 <script defer src="diff.js"></script>
 <script defer src="editor.js"></script>
 <script defer src="console.js"></script>
+<script defer src="preview.js"></script>
 <script defer src="workspace.js"></script>
 </head>
 <body>
 <main>
   <header class="app-header">
     <div class="brand"><span class="mark" aria-hidden="true">[ ]</span><h1>Tracepad</h1></div>
-    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download file</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
+    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download file</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
   </header>
   <section id="share-panel" class="snapshot-panel" aria-label="Share snapshot" hidden>
     <label for="snapshot-link">Snapshot link</label>
@@ -82,6 +83,18 @@ console.log(openTasks.map((task) => task.title));
       <span id="save-status">Saved on this device</span>
       <span id="cursor">Ln 1, Col 1</span>
     </footer>
+  </section>
+  <section id="website-preview" aria-labelledby="preview-title" hidden>
+    <header class="file-bar">
+      <h2 id="preview-title">Website preview</h2>
+      <div class="actions">
+        <button id="refresh-preview" type="button">Refresh</button>
+        <button id="close-preview" type="button">Close</button>
+      </div>
+    </header>
+    <p id="preview-status" role="status"></p>
+    <div id="preview-surface"></div>
+    <div id="preview-console" role="log" aria-label="Website console" hidden></div>
   </section>
   </div>
   <section id="diff-panel" class="snapshot-panel diff-panel" aria-labelledby="diff-title" hidden>

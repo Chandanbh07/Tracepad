@@ -127,3 +127,19 @@ button:disabled { opacity: .55; cursor: default; }
   .project-layout.has-explorer { grid-template-columns: minmax(0, 1fr); }
   #file-tree { max-height: 9rem; }
 }
+
+#website-preview { background: #191a25; border: 1px solid var(--border); border-radius: .9rem; min-width: 0; overflow: hidden; }
+#preview-status { margin: .65rem .8rem; font: .875rem/1.4 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+#preview-surface iframe { display: block; width: 100%; height: clamp(16rem, 47vh, 36rem); border: 0; background: white; }
+#preview-console { max-height: 9rem; overflow: auto; padding: .5rem .8rem; border-top: 1px solid var(--border); }
+#preview-console p { margin: .2rem 0; font: .875rem/1.4 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+#preview-console .warn { color: #ffd989; }
+#preview-console .error { color: #ffabb9; }
+.project-layout.has-preview #website-preview { grid-column: 2; }
+@media (min-width: 1080px) {
+  .project-layout.has-preview { grid-template-columns: minmax(10rem, 12rem) minmax(0, 1.2fr) minmax(0, 1fr); }
+  .project-layout.has-preview #website-preview { grid-column: 3; }
+}
+@media (max-width: 680px) {
+  .project-layout.has-preview #website-preview { grid-column: 1; }
+}

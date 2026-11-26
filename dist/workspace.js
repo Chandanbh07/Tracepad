@@ -55,6 +55,7 @@ function setupWorkspace() {
   let tabs = data.tabs;
   let active = data.active;
   let renamePath = null;
+  const updatePreview = setupWebsitePreview(files, () => active);
 
   function persist() {
     try {
@@ -67,6 +68,7 @@ function setupWorkspace() {
 
   function recordEdit() {
     files.set(active, readCode());
+    updatePreview();
     persist();
   }
 
@@ -161,6 +163,7 @@ function setupWorkspace() {
     share.setAttribute("aria-expanded", "false");
     renderTree();
     renderTabs();
+    updatePreview();
     if (save) {
       persist();
       if (editor) editor.focus();

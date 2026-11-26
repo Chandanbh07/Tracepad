@@ -10,6 +10,12 @@ The hosted demo is private and requires site access.
 
 Create files with **New file** and use paths such as `src/app.js` to organize them in folders. Use **Rename active file** to rename or move a file. Open files appear in tabs, and file contents and open tabs are saved in your browser. The editor highlights JavaScript, HTML, CSS, and JSON. JavaScript files support execution and sharing as individual snapshots.
 
+## Website preview
+
+Choose **Website preview** to see your active HTML file, or `index.html` when editing CSS or JavaScript. Link workspace files with normal relative paths, such as `<link rel="stylesheet" href="css/style.css">` and `<script src="js/app.js"></script>`. The preview updates after a short typing pause and shows its own logs and errors. If the workspace has no HTML file, the preview opens an interactive example.
+
+The preview supports local stylesheet links and browser scripts. External resources and JavaScript module dependencies are outside this preview's scope.
+
 ## 60-second walkthrough
 
 1. **Reproduce.** Open the broken demo and click **Run JavaScript**. The console shows `ReferenceError: item is not defined`.
