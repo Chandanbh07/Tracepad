@@ -34,8 +34,10 @@ const editor = window.CodeMirror?.fromTextArea(source, {
 
 const readCode = () => editor?.getValue() ?? source.value;
 
+let workspaceOwnsDraft = false;
+
 function saveDraft() {
-  if (snapshot?.code !== undefined) return;
+  if (workspaceOwnsDraft || snapshot?.code !== undefined) return;
   try {
     localStorage.setItem(storageKey, readCode());
     saveStatus.textContent = "Saved on this device";
@@ -67,7 +69,7 @@ document.querySelector("#download").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob([readCode()], { type: "text/javascript" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "scratch.js";
+  link.download = document.querySelector("#download").dataset.filename || "scratch.js";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

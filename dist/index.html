@@ -3,24 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tracepad — JavaScript editor</title>
-<meta name="description" content="A focused scratchpad for editing JavaScript.">
+<title>Tracepad — Browser code editor</title>
+<meta name="description" content="A browser workspace for editing web projects.">
 <link rel="stylesheet" href="vendor/lib/codemirror.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/lib/codemirror.js"></script>
 <script defer src="vendor/mode/javascript/javascript.js"></script>
 <script defer src="vendor/addon/edit/closebrackets.js"></script>
+<script defer src="vendor/mode/xml/xml.js"></script>
+<script defer src="vendor/mode/css/css.js"></script>
+<script defer src="vendor/mode/htmlmixed/htmlmixed.js"></script>
 <script defer src="snapshot.js"></script>
 <script defer src="diff.js"></script>
 <script defer src="editor.js"></script>
 <script defer src="console.js"></script>
+<script defer src="workspace.js"></script>
 </head>
 <body>
 <main>
   <header class="app-header">
     <div class="brand"><span class="mark" aria-hidden="true">[ ]</span><h1>Tracepad</h1></div>
-    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download JS</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
+    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download file</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
   </header>
   <section id="share-panel" class="snapshot-panel" aria-label="Share snapshot" hidden>
     <label for="snapshot-link">Snapshot link</label>
@@ -38,11 +42,27 @@
       <button id="back-to-draft" type="button">Back to draft</button>
     </div>
   </div>
+  <div id="project-layout" class="project-layout">
+  <aside id="explorer" class="explorer" aria-labelledby="explorer-title" hidden>
+    <header class="explorer-header">
+      <h2 id="explorer-title">Files</h2>
+      <button id="new-file" type="button">New file</button>
+    </header>
+    <nav id="file-tree" aria-label="Project files"></nav>
+    <button id="rename-file" type="button">Rename active file</button>
+    <form id="path-form" hidden>
+      <label for="file-path">File path</label>
+      <input id="file-path" required maxlength="160" placeholder="src/app.js" spellcheck="false">
+      <div class="actions"><button type="submit">Save path</button><button id="cancel-path" type="button">Cancel</button></div>
+      <p id="path-error" role="alert"></p>
+    </form>
+  </aside>
   <section class="workspace" aria-labelledby="filename">
     <header class="file-bar">
       <h2 id="filename"><span class="file-icon" aria-hidden="true">JS</span> scratch.js</h2>
       <span class="language">JavaScript</span>
     </header>
+    <nav id="file-tabs" class="file-tabs" aria-label="Open files" hidden></nav>
     <div class="editor-surface">
       <textarea id="source" aria-label="JavaScript source" spellcheck="false">// Edit this example or start with your own code.
 const tasks = [
@@ -63,6 +83,7 @@ console.log(openTasks.map((task) => task.title));
       <span id="cursor">Ln 1, Col 1</span>
     </footer>
   </section>
+  </div>
   <section id="diff-panel" class="snapshot-panel diff-panel" aria-labelledby="diff-title" hidden>
     <header class="diff-header">
       <h2 id="diff-title" tabindex="-1">Changes from original</h2>

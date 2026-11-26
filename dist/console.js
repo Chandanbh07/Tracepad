@@ -13,7 +13,7 @@ function appendOutput(text, kind) {
 }
 
 function runCode() {
-  if (activeRun) return;
+  if (activeRun || runButton.dataset.unsupported) return;
 
   const code = readCode();
   const frame = document.createElement("iframe");
@@ -35,7 +35,7 @@ function runCode() {
     channel.port1.close();
     frame.remove();
     activeRun = null;
-    runButton.disabled = false;
+    runButton.disabled = Boolean(runButton.dataset.unsupported);
     runStatus.textContent = status;
     if (message) appendOutput(message, status === "Finished" ? "" : "error");
   }

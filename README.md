@@ -1,0 +1,37 @@
+# Tracepad
+
+Tracepad is a browser-based code editor with a JavaScript playground for reproducing bugs, testing fixes, and sharing runnable snippets. Open a snapshot, run it, edit the code, and compare your changes with the original.
+
+[Open Tracepad](https://tracepad-js-editor.leftfairy32.chatgpt.site/) · [Open the broken demo](https://tracepad-js-editor.leftfairy32.chatgpt.site/#snapshot=const%20tasks%20%3D%20%5B%0A%20%20%7B%20title%3A%20%22Write%20a%20reproduction%22%2C%20done%3A%20true%20%7D%2C%0A%20%20%7B%20title%3A%20%22Share%20the%20fix%22%2C%20done%3A%20false%20%7D%2C%0A%5D%3B%0A%0Aconst%20openTasks%20%3D%20tasks.filter((ite)%20%3D%3E%20!item.done)%3B%0Aconsole.log(openTasks.map((task)%20%3D%3E%20task.title))%3B) · [Open the fixed demo](https://tracepad-js-editor.leftfairy32.chatgpt.site/#snapshot=const%20tasks%20%3D%20%5B%0A%20%20%7B%20title%3A%20%22Write%20a%20reproduction%22%2C%20done%3A%20true%20%7D%2C%0A%20%20%7B%20title%3A%20%22Share%20the%20fix%22%2C%20done%3A%20false%20%7D%2C%0A%5D%3B%0A%0Aconst%20openTasks%20%3D%20tasks.filter((item)%20%3D%3E%20!item.done)%3B%0Aconsole.log(openTasks.map((task)%20%3D%3E%20task.title))%3B)
+
+The hosted demo is private and requires site access.
+
+## Workspace
+
+Create files with **New file** and use paths such as `src/app.js` to organize them in folders. Use **Rename active file** to rename or move a file. Open files appear in tabs, and file contents and open tabs are saved in your browser. The editor highlights JavaScript, HTML, CSS, and JSON. JavaScript files support execution and sharing as individual snapshots.
+
+## 60-second walkthrough
+
+1. **Reproduce.** Open the broken demo and click **Run JavaScript**. The console shows `ReferenceError: item is not defined`.
+2. **Fix.** On line 6, rename the filter callback parameter from `ite` to `item`. Run again. The console prints `["Share the fix"]`.
+3. **Review.** Click **Compare with original**. The diff shows the old and new versions of line 6.
+4. **Share.** Click **Share snapshot**, then **Copy link**. The link opens the fixed code. **Back to draft** returns to your local scratch file.
+
+## Run locally
+
+From the repository root, serve `dist` over HTTP. With Python installed:
+
+```sh
+python -m http.server 8000 --directory dist
+```
+
+Open `http://localhost:8000`. The app uses static HTML, CSS, and JavaScript with a bundled copy of CodeMirror. It requires no build step or backend.
+
+## How it works
+
+- **Editing.** CodeMirror provides syntax highlighting, line numbers, indentation, and bracket pairing. The scratch file saves to browser storage and can be downloaded as JavaScript.
+- **Execution.** A sandboxed iframe starts a fresh Web Worker for each run. Console output and errors return through a message channel. The app ends execution after three seconds and caps displayed output.
+- **Snapshots.** The URL fragment contains the snippet. Snapshot edits stay in the current session until you share a new link or download the file. The local draft is independent.
+- **Comparison.** A line-based diff compares the current editor contents with the original snapshot and updates as you edit.
+
+Each shared snapshot contains one JavaScript file. Snapshot URLs are capped at 16,000 characters. The worker runs JavaScript without page DOM access or network requests.

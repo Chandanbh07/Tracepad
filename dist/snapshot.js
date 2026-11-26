@@ -37,7 +37,7 @@ function setupSnapshotSharing(readCode, snapshot) {
     } catch {
       field.value = "";
       copy.disabled = true;
-      status.textContent = "This snippet cannot fit in a snapshot link. Use Download JS for a file copy.";
+      status.textContent = "This snippet cannot fit in a snapshot link. Use Download file for a file copy.";
     }
   });
 
