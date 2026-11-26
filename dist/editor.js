@@ -3,10 +3,16 @@ const saveStatus = document.querySelector("#save-status");
 const cursor = document.querySelector("#cursor");
 const storageKey = "tracepad.scratch.js";
 
-try {
-  source.value = localStorage.getItem(storageKey) ?? source.value;
-} catch {
-  saveStatus.textContent = "Browser storage unavailable";
+const snapshot = readSnapshot(window.location.hash);
+if (snapshot?.code !== undefined) {
+  source.value = snapshot.code;
+  saveStatus.textContent = "Snapshot · temporary edits";
+} else {
+  try {
+    source.value = localStorage.getItem(storageKey) ?? source.value;
+  } catch {
+    saveStatus.textContent = "Browser storage unavailable";
+  }
 }
 
 const editor = window.CodeMirror?.fromTextArea(source, {
@@ -29,6 +35,7 @@ const editor = window.CodeMirror?.fromTextArea(source, {
 const readCode = () => editor?.getValue() ?? source.value;
 
 function saveDraft() {
+  if (snapshot?.code !== undefined) return;
   try {
     localStorage.setItem(storageKey, readCode());
     saveStatus.textContent = "Saved on this device";
@@ -64,3 +71,5 @@ document.querySelector("#download").addEventListener("click", () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+
+setupSnapshotSharing(readCode, snapshot);

@@ -10,6 +10,7 @@
 <script defer src="vendor/lib/codemirror.js"></script>
 <script defer src="vendor/mode/javascript/javascript.js"></script>
 <script defer src="vendor/addon/edit/closebrackets.js"></script>
+<script defer src="snapshot.js"></script>
 <script defer src="editor.js"></script>
 <script defer src="console.js"></script>
 </head>
@@ -17,8 +18,21 @@
 <main>
   <header class="app-header">
     <div class="brand"><span class="mark" aria-hidden="true">[ ]</span><h1>Tracepad</h1></div>
-    <div class="actions"><button id="download" type="button">Download JS</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
+    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download JS</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
   </header>
+  <section id="share-panel" class="snapshot-panel" aria-label="Share snapshot" hidden>
+    <label for="snapshot-link">Snapshot link</label>
+    <div class="share-controls">
+      <input id="snapshot-link" type="url" readonly spellcheck="false">
+      <button id="copy-snapshot" type="button">Copy link</button>
+      <button id="close-share" type="button">Close</button>
+    </div>
+    <p id="share-status" role="status"></p>
+  </section>
+  <div id="snapshot-notice" class="snapshot-panel snapshot-notice" hidden>
+    <p id="snapshot-message"></p>
+    <button id="back-to-draft" type="button">Back to draft</button>
+  </div>
   <section class="workspace" aria-labelledby="filename">
     <header class="file-bar">
       <h2 id="filename"><span class="file-icon" aria-hidden="true">JS</span> scratch.js</h2>

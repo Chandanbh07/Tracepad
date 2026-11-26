@@ -64,3 +64,29 @@ h2 { margin: 0; font: 600 .875rem var(--mono); }
   .actions { gap: .35rem; }
   .actions button { padding: .5rem; }
 }
+
+.snapshot-panel {
+  margin-bottom: .85rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: #191a25;
+}
+.snapshot-panel[hidden] { display: none; }
+.snapshot-panel p { margin: 0; color: var(--muted); font-size: .875rem; }
+.snapshot-panel label { display: block; margin-bottom: .45rem; font-size: .875rem; }
+.share-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+.share-controls input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 2.4rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  color: #eef0f8;
+  background: #101118;
+  font: .875rem var(--mono);
+}
+.share-controls input:focus-visible { outline: 2px solid var(--accent); }
+.snapshot-notice { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.snapshot-notice button { flex-shrink: 0; }
