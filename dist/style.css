@@ -1,0 +1,50 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #eef0f8;
+  background: #101118;
+  --border: #303242;
+  --muted: #aeb2c8;
+  --accent: #d0c2ff;
+  --mono: "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 2rem, 76rem); margin: clamp(1rem, 5vw, 4rem) auto 2rem; }
+.app-header, .brand, .file-bar, .status, h2 { display: flex; align-items: center; }
+.app-header, .file-bar, .status { justify-content: space-between; gap: .8rem; }
+.app-header { margin-bottom: 1.25rem; }
+.brand, h2 { gap: .75rem; }
+h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.035em; }
+.mark, .file-icon { display: inline-grid; place-items: center; border-radius: .45rem; font: 700 .875rem var(--mono); }
+.mark { width: 2.5rem; height: 2.5rem; background: #2b2347; color: var(--accent); }
+button { border: 1px solid #51456f; border-radius: .5rem; background: #2b2347; color: #eee7ff; padding: .65rem .9rem; cursor: pointer; font: 600 .875rem system-ui; }
+button:hover { background: #3e3061; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.workspace { border: 1px solid var(--border); border-radius: .9rem; overflow: hidden; box-shadow: 0 20px 65px #08081185; }
+.file-bar, .status { background: #191a25; padding: .75rem 1rem; }
+.file-bar { border-bottom: 1px solid var(--border); }
+h2 { margin: 0; font: 600 .875rem var(--mono); }
+.file-icon { padding: .25rem .35rem; background: #403520; color: #ffd989; }
+.language, .status { color: var(--muted); font-size: .875rem; }
+.status { border-top: 1px solid var(--border); }
+#cursor { white-space: nowrap; font-family: var(--mono); }
+.editor-surface, .CodeMirror, #source { background: #13141e; color: #e4e6f1; }
+.CodeMirror, #source { font: .9375rem/1.65 var(--mono); height: clamp(21rem, 63vh, 46rem); width: 100%; }
+#source { display: block; border: 0; resize: none; padding: 1rem; white-space: pre; }
+.CodeMirror-lines { padding: 1rem 0; }
+.CodeMirror pre.CodeMirror-line, .CodeMirror pre.CodeMirror-line-like { padding: 0 .85rem; }
+.CodeMirror-gutters { background: #13141e; border-right: 1px solid #272838; }
+.CodeMirror-linenumber { color: #9297b2; padding: 0 .7rem; }
+.CodeMirror-cursor { border-left-color: #f2eaff; }
+.CodeMirror div.CodeMirror-selected, .CodeMirror-focused div.CodeMirror-selected { background: #3c315a; }
+.cm-s-tracepad .cm-keyword, .cm-s-tracepad .cm-operator { color: #d3b1ff; }
+.cm-s-tracepad .cm-string { color: #b4e2aa; }
+.cm-s-tracepad .cm-number, .cm-s-tracepad .cm-atom { color: #ffc08c; }
+.cm-s-tracepad .cm-def { color: #a9c9ff; }
+.cm-s-tracepad .cm-property { color: #a6dce3; }
+.cm-s-tracepad .cm-comment { color: #9da4bd; }
+@media (max-width: 480px) {
+  main { width: calc(100% - 1rem); }
+  .file-bar, .status { padding-inline: .65rem; }
+}

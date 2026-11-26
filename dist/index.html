@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracepad — JavaScript editor</title>
+<meta name="description" content="A focused scratchpad for editing JavaScript.">
+<link rel="stylesheet" href="vendor/lib/codemirror.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/lib/codemirror.js"></script>
+<script defer src="vendor/mode/javascript/javascript.js"></script>
+<script defer src="vendor/addon/edit/closebrackets.js"></script>
+<script defer src="editor.js"></script>
+</head>
+<body>
+<main>
+  <header class="app-header">
+    <div class="brand"><span class="mark" aria-hidden="true">[ ]</span><h1>Tracepad</h1></div>
+    <button id="download" type="button">Download JS</button>
+  </header>
+  <section class="workspace" aria-labelledby="filename">
+    <header class="file-bar">
+      <h2 id="filename"><span class="file-icon" aria-hidden="true">JS</span> scratch.js</h2>
+      <span class="language">JavaScript</span>
+    </header>
+    <div class="editor-surface">
+      <textarea id="source" aria-label="JavaScript source" spellcheck="false">// Edit this example or start with your own code.
+const tasks = [
+  { title: "Write a reproduction", done: true },
+  { title: "Share the fix", done: false },
+];
+
+function getOpenTasks(items) {
+  return items.filter((item) => !item.done);
+}
+
+const openTasks = getOpenTasks(tasks);
+console.log(openTasks.map((task) => task.title));
+</textarea>
+    </div>
+    <footer class="status">
+      <span id="save-status">Saved on this device</span>
+      <span id="cursor">Ln 1, Col 1</span>
+    </footer>
+  </section>
+</main>
+</body>
+</html>
+
