@@ -12,6 +12,7 @@
 <script defer src="vendor/mode/javascript/javascript.js"></script>
 <script defer src="vendor/addon/edit/closebrackets.js"></script>
 <script defer src="snapshot.js"></script>
+<script defer src="diff.js"></script>
 <script defer src="editor.js"></script>
 <script defer src="console.js"></script>
 </head>
@@ -32,7 +33,10 @@
   </section>
   <div id="snapshot-notice" class="snapshot-panel snapshot-notice" hidden>
     <p id="snapshot-message"></p>
-    <button id="back-to-draft" type="button">Back to draft</button>
+    <div class="actions">
+      <button id="compare" type="button" aria-controls="diff-panel" aria-expanded="false" hidden>Compare with original</button>
+      <button id="back-to-draft" type="button">Back to draft</button>
+    </div>
   </div>
   <section class="workspace" aria-labelledby="filename">
     <header class="file-bar">
@@ -58,6 +62,14 @@ console.log(openTasks.map((task) => task.title));
       <span id="save-status">Saved on this device</span>
       <span id="cursor">Ln 1, Col 1</span>
     </footer>
+  </section>
+  <section id="diff-panel" class="snapshot-panel diff-panel" aria-labelledby="diff-title" hidden>
+    <header class="diff-header">
+      <h2 id="diff-title" tabindex="-1">Changes from original</h2>
+      <button id="close-diff" type="button">Close comparison</button>
+    </header>
+    <p id="diff-summary" role="status"></p>
+    <div id="diff-lines" role="region" aria-label="Changed lines" tabindex="0" hidden></div>
   </section>
   <section class="console" aria-labelledby="console-title">
     <header class="file-bar">

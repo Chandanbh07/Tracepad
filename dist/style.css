@@ -90,3 +90,14 @@ h2 { margin: 0; font: 600 .875rem var(--mono); }
 .share-controls input:focus-visible { outline: 2px solid var(--accent); }
 .snapshot-notice { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .snapshot-notice button { flex-shrink: 0; }
+
+.snapshot-notice { flex-wrap: wrap; }
+.snapshot-notice [hidden], #diff-lines[hidden] { display: none; }
+.diff-panel { margin-top: .85rem; }
+.diff-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .55rem; }
+#diff-lines { max-height: 19rem; overflow: auto; margin-top: .6rem; border: 1px solid var(--border); border-radius: .4rem; }
+.diff-row { display: flex; gap: .8rem; padding: .2rem .65rem; font: .875rem/1.55 var(--mono); }
+.diff-row span { min-width: 5ch; }
+.diff-row code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-row.added { color: #c4efd3; background: #173326; }
+.diff-row.removed { color: #ffcad3; background: #422332; }

@@ -73,3 +73,8 @@ document.querySelector("#download").addEventListener("click", () => {
 });
 
 setupSnapshotSharing(readCode, snapshot);
+if (snapshot?.code !== undefined) {
+  const updateComparison = setupComparison(snapshot.code, readCode);
+  if (editor) editor.on("change", updateComparison);
+  else source.addEventListener("input", updateComparison);
+}
