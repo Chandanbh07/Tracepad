@@ -16,6 +16,7 @@ function runCode() {
   if (activeRun || runButton.dataset.unsupported) return;
 
   const code = readCode();
+  if (runButton.dataset.runtime === "python") return runHostedPython(code);
   const frame = document.createElement("iframe");
   const channel = new MessageChannel();
   frame.hidden = true;

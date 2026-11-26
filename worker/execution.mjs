@@ -1,0 +1,76 @@
+const endpoint = "https://api.onecompiler.org/v1/run";
+const maxRequest = 96 * 1024;
+
+function json(payload, status = 200) {
+  return Response.json(payload, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+async function readInput(request) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new TypeError("Missing request body");
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > maxRequest) {
+      await reader.cancel();
+      throw new RangeError("Request too large");
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return JSON.parse(text + decoder.decode());
+}
+
+export async function executionApi(request, env, callProvider = fetch) {
+  const url = new URL(request.url);
+  if (!request.headers.get("oai-authenticated-user-id")) return json({ error: "Sign in to use hosted runtimes." }, 401);
+  if (url.pathname === "/api/runtimes" && request.method === "GET") {
+    return json({ python: Boolean(env.ONECOMPILER_API_KEY) });
+  }
+  if (url.pathname !== "/api/run" || request.method !== "POST") return json({ error: "Unsupported request." }, 405);
+  if (request.headers.get("origin") !== url.origin) return json({ error: "Run code from the Tracepad editor." }, 403);
+  if (!env.ONECOMPILER_API_KEY) return json({ error: "Hosted Python has not been configured." }, 503);
+  if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
+    return json({ error: "Expected a JSON request." }, 415);
+  }
+
+  let input;
+  try {
+    input = await readInput(request);
+  } catch (error) {
+    return json({ error: "The run request is too large or invalid." }, error instanceof RangeError ? 413 : 400);
+  }
+  if (input?.language !== "python" || typeof input.code !== "string" ||
+      input.code.length > 24000 || typeof input.stdin !== "string" || input.stdin.length > 8000) {
+    return json({ error: "Python runs accept up to 24,000 code characters and 8,000 input characters." }, 400);
+  }
+  try {
+    const response = await callProvider(endpoint, {
+      method: "POST",
+      redirect: "error",
+      headers: { "Content-Type": "application/json", "X-API-Key": env.ONECOMPILER_API_KEY },
+      body: JSON.stringify({
+        language: "python",
+        stdin: input.stdin,
+        files: [{ name: "main.py", content: input.code }],
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) return json({ error: "The execution provider rejected this run. Check the runner configuration or quota." }, 502);
+    const result = await response.json();
+    if (!result || typeof result.status !== "string") return json({ error: "The execution provider returned an invalid result." }, 502);
+    const output = (value) => typeof value === "string" ? value.slice(0, 16000) : "";
+    return json({
+      status: result.status,
+      stdout: output(result.stdout),
+      stderr: output(result.stderr),
+      exception: output(result.exception),
+      executionTime: Number.isFinite(result.executionTime) ? result.executionTime : null,
+    });
+  } catch {
+    return json({ error: "The execution provider is unavailable or timed out." }, 502);
+  }
+}

@@ -41,3 +41,11 @@ Open `http://localhost:8000`. The app uses static HTML, CSS, and JavaScript with
 - **Comparison.** A line-based diff compares the current editor contents with the original snapshot and updates as you edit.
 
 Each shared snapshot contains one JavaScript file. Snapshot URLs are capped at 16,000 characters. The worker runs JavaScript without page DOM access or network requests.
+
+## Hosted Python
+
+Open **Runtimes**, choose **Python**, and enter any input needed by the program in **Standard input**. Tracepad sends the current Python file and input to OneCompiler only when you run it. JavaScript and web preview continue to run in the browser.
+
+The private Sites deployment needs a runtime secret named `ONECOMPILER_API_KEY`. Set it in the hosting environment and apply it to the deployment. Without the secret, Python files can be edited and the catalog shows that setup is required. The API accepts Python only and requires an authenticated Site visitor.
+
+Build the deployment artifact with `node scripts/build-worker.mjs`. The generated Worker serves the editor assets and forwards authenticated Python runs to the execution provider. To edit and run browser-only features locally, the static HTTP command above still works.

@@ -14,19 +14,35 @@
 <script defer src="vendor/mode/xml/xml.js"></script>
 <script defer src="vendor/mode/css/css.js"></script>
 <script defer src="vendor/mode/htmlmixed/htmlmixed.js"></script>
+<script defer src="vendor/mode/python/python.js"></script>
 <script defer src="snapshot.js"></script>
 <script defer src="diff.js"></script>
 <script defer src="editor.js"></script>
 <script defer src="console.js"></script>
 <script defer src="preview.js"></script>
+<script defer src="runtimes.js"></script>
 <script defer src="workspace.js"></script>
 </head>
 <body>
 <main>
   <header class="app-header">
     <div class="brand"><span class="mark" aria-hidden="true">[ ]</span><h1>Tracepad</h1></div>
-    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download file</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
+    <div class="actions"><button id="runtimes" type="button" hidden>Runtimes</button><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download file</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
   </header>
+  <dialog id="runtime-catalog" aria-labelledby="runtime-title">
+    <header class="runtime-header">
+      <h2 id="runtime-title">Choose a runtime</h2>
+      <form method="dialog"><button>Close</button></form>
+    </header>
+    <label for="runtime-search">Find a language</label>
+    <input id="runtime-search" type="search" placeholder="Search runtimes" autocomplete="off">
+    <div id="runtime-list">
+      <button type="button" data-runtime="javascript" data-search="javascript js browser">JavaScript <small>Browser runner</small></button>
+      <button type="button" data-runtime="web" data-search="html css javascript js website web preview">HTML / CSS / JS <small>Website preview</small></button>
+      <button type="button" data-runtime="python" data-search="python py hosted">Python <small id="python-availability">Checking hosted runner</small></button>
+    </div>
+    <p id="runtime-empty" hidden>No matching runtimes.</p>
+  </dialog>
   <section id="share-panel" class="snapshot-panel" aria-label="Share snapshot" hidden>
     <label for="snapshot-link">Snapshot link</label>
     <div class="share-controls">
@@ -110,6 +126,11 @@ console.log(openTasks.map((task) => task.title));
       <h2 id="console-title">Console</h2>
       <span id="run-status" role="status">Ready</span>
     </header>
+    <div id="python-input-panel" hidden>
+      <label for="python-input">Standard input</label>
+      <textarea id="python-input" maxlength="8000" rows="3" spellcheck="false" placeholder="Input for Python programs that read stdin"></textarea>
+      <p id="python-note"></p>
+    </div>
     <div id="output" role="log" aria-label="Console output" tabindex="0">
       <p class="placeholder">Run your code to see output here.</p>
     </div>

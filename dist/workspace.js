@@ -1,5 +1,6 @@
 const projectKey = "tracepad.project.v1";
 const starterPath = "scratch.js";
+const starterJavaScript = 'console.log("Hello from Tracepad");';
 
 function validFilePath(path) {
   return typeof path === "string" && path.length <= 160 && path.split("/").every(
@@ -26,6 +27,7 @@ function languageFor(path) {
   const extension = path.split(".").pop().toLowerCase();
   if (["js", "mjs", "cjs"].includes(extension)) return ["JavaScript", "javascript", "JS"];
   if (["html", "htm"].includes(extension)) return ["HTML", "htmlmixed", "HTML"];
+  if (extension === "py") return ["Python", "python", "PY"];
   if (extension === "css") return ["CSS", "css", "CSS"];
   if (extension === "json") return ["JSON", "application/json", "JSON"];
   return ["Plain text", null, "TXT"];
@@ -56,6 +58,25 @@ function setupWorkspace() {
   let active = data.active;
   let renamePath = null;
   const updatePreview = setupWebsitePreview(files, () => active);
+  const updateRuntime = setupRuntimeCatalog((runtime) => {
+    if (runtime === "web") {
+      const preview = document.querySelector("#open-preview");
+      if (preview.getAttribute("aria-expanded") !== "true") preview.click();
+      return;
+    }
+    const python = runtime === "python";
+    const language = python ? "Python" : "JavaScript";
+    const existing = [...files.keys()].find((path) => languageFor(path)[0] === language);
+    if (existing) return openFile(existing, true);
+    const base = python ? "main" : "scratch";
+    const extension = python ? ".py" : ".js";
+    let path = base + extension;
+    for (let suffix = 2; [...files.keys()].some((name) => name === path || name.startsWith(path + "/")); suffix++) {
+      path = base + "-" + suffix + extension;
+    }
+    files.set(path, python ? 'name = input("Name: ")\nprint(f"Hello, {name}!")\n' : starterJavaScript);
+    openFile(path, true);
+  }, () => languageFor(active)[0]);
 
   function persist() {
     try {
@@ -155,10 +176,7 @@ function setupWorkspace() {
     const runnable = language === "JavaScript";
     share.disabled = !runnable;
     share.title = runnable ? "" : "Snapshots are available for JavaScript files";
-    runButton.disabled = Boolean(activeRun) || !runnable;
-    runButton.dataset.unsupported = runnable ? "" : "true";
-    runButton.title = runnable ? "Ctrl or Command + Enter" : "Select a JavaScript file to run";
-    runStatus.textContent = activeRun ? "Running" : runnable ? "Ready" : "Select a JavaScript file to run";
+    updateRuntime();
     document.querySelector("#share-panel").hidden = true;
     share.setAttribute("aria-expanded", "false");
     renderTree();

@@ -143,3 +143,16 @@ button:disabled { opacity: .55; cursor: default; }
 @media (max-width: 680px) {
   .project-layout.has-preview #website-preview { grid-column: 1; }
 }
+
+#runtime-catalog { width: min(30rem, calc(100% - 2rem)); border: 1px solid var(--border); border-radius: .9rem; padding: 1rem; background: #191a25; color: #eef0f8; }
+#runtime-catalog::backdrop { background: #080912bf; }
+.runtime-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .85rem; }
+#runtime-catalog label, #python-input-panel label { display: block; margin-bottom: .4rem; font-size: .875rem; }
+#runtime-search, #python-input { width: 100%; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: .4rem; background: #101118; color: #eef0f8; font: inherit; }
+#runtime-list { display: grid; gap: .5rem; margin-top: .75rem; }
+#runtime-list button { text-align: start; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+#runtime-list button[hidden] { display: none; }
+#runtime-list small { color: var(--muted); text-align: end; }
+#python-input-panel { padding: .75rem 1rem; border-bottom: 1px solid var(--border); }
+#python-input { font-family: var(--mono); resize: vertical; }
+#python-note { margin: .4rem 0 0; font-size: .875rem; color: var(--muted); }
