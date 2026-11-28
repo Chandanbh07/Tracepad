@@ -1,0 +1,70 @@
+import { getAuthClient } from "./auth-client.js";
+
+const status = document.querySelector("#account-status");
+const methods = document.querySelector("#account-methods");
+const form = document.querySelector("#account-form");
+const emailSubmit = document.querySelector("#email-submit");
+const mode = document.querySelector("#account-mode");
+const signOut = document.querySelector("#sign-out");
+const redirectTo = new URL("/account.html", location.origin).href;
+let creating = false;
+
+async function initialize() {
+  const client = await getAuthClient();
+  if (!client) {
+    status.textContent = "Account sign-in is awaiting configuration. You can use the editor as a guest.";
+    return;
+  }
+  client.auth.onAuthStateChange((_event, session) => {
+    methods.hidden = Boolean(session);
+    signOut.hidden = !session;
+    status.textContent = session ? "You’re signed in." : "";
+  });
+  mode.addEventListener("click", () => {
+    creating = !creating;
+    emailSubmit.textContent = creating ? "Create account" : "Sign in";
+    mode.textContent = creating ? "Use an existing account" : "Create an account";
+    form.elements.password.autocomplete = creating ? "new-password" : "current-password";
+  });
+  for (const button of document.querySelectorAll("[data-provider]")) {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        const { error } = await client.auth.signInWithOAuth({
+          provider: button.dataset.provider, options: { redirectTo },
+        });
+        if (error) status.textContent = "This sign-in provider is unavailable.";
+      } catch {
+        status.textContent = "Could not connect to the sign-in service.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    emailSubmit.disabled = mode.disabled = true;
+    const email = form.elements.email.value.trim();
+    const password = form.elements.password.value;
+    form.elements.password.value = "";
+    try {
+      const { data, error } = creating
+        ? await client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } })
+        : await client.auth.signInWithPassword({ email, password });
+      if (error) status.textContent = error.message;
+      else if (!data.session) status.textContent = "Check your email to confirm your account.";
+    } catch {
+      status.textContent = "Could not connect to the sign-in service.";
+    } finally {
+      emailSubmit.disabled = mode.disabled = false;
+    }
+  });
+  signOut.addEventListener("click", async () => {
+    const { error } = await client.auth.signOut({ scope: "local" });
+    if (error) status.textContent = "Could not sign out. Please try again.";
+  });
+}
+
+initialize().catch(() => {
+  status.textContent = "The sign-in service could not load. You can use the editor as a guest.";
+});

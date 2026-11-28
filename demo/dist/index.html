@@ -6,9 +6,10 @@
   <meta name="description" content="Write, run, debug, and share code in Tracepad, a browser-based code workspace.">
   <title>Tracepad — Code, run, debug</title>
   <link rel="icon" href="tracepad-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="home.css?v=account-1">
-  <script defer src="site-preferences.js"></script>
+  <link rel="stylesheet" href="home.css?v=provider-auth-1">
+  <script defer src="site-preferences.js?v=provider-auth-1"></script>
   <script defer src="home.js"></script>
+  <script type="module" src="account-link.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -21,7 +22,7 @@
       </nav>
       <div class="nav-actions">
         <button id="theme-toggle" type="button" data-text-icon aria-label="Switch to dark mode" title="Switch to dark mode">☾</button>
-        <a id="account-link" href="https://tracepad-debug-demo.leftfairy32.chatgpt.site/signin-with-chatgpt?return_to=%2F" target="_top">Sign in</a>
+        <a id="account-link" href="account.html">Sign in</a>
         <a class="button button-small" href="editor.html">Open editor</a>
       </div>
     </div>

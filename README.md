@@ -65,3 +65,7 @@ Node.js, TypeScript, Go, Rust, C#, and PostgreSQL use the same hosted runner. Us
 ## Public demo
 
 The standalone public homepage and browser editor are in `demo/dist/`. Serve that directory as a static site. The public editor uses browser-based runtimes and sample code. The main application and hosted runner are in `dist/` and `worker/`.
+
+### Public sign-in setup
+
+Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the deployment environment. Use the publishable key beginning with `sb_publishable_`. Configure Google and GitHub in Supabase Authentication, enable email/password, and allow `https://tracepad-five.vercel.app/account.html` as a redirect URL. The account page leaves guest editing available while sign-in is unconfigured.

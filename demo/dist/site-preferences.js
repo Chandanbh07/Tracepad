@@ -17,17 +17,3 @@ siteTheme.addEventListener("click", () => {
   applySiteTheme(theme);
   try { localStorage.setItem("tracepad.theme", theme); } catch {}
 });
-
-const siteAccount = document.querySelector("#account-link");
-const accountsOrigin = "https://tracepad-debug-demo.leftfairy32.chatgpt.site";
-const returnParams = new URLSearchParams({ return_to: location.pathname + location.search });
-siteAccount.href = accountsOrigin + "/signin-with-chatgpt?" + returnParams;
-if (location.origin === accountsOrigin) {
-  fetch("/api/account", { cache: "no-store" })
-    .then((response) => response.ok ? response.json() : null)
-    .then((account) => {
-      if (!account?.signedIn) return;
-      siteAccount.textContent = "Sign out";
-      siteAccount.href = "/signout-with-chatgpt?" + returnParams;
-    }).catch(() => {});
-}
