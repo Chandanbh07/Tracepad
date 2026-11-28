@@ -51,6 +51,7 @@ export async function executionApi(request, env, callProvider = (url, options) =
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
+  let stage = "fetch";
   try {
     const response = await callProvider(endpoint, {
       method: "POST",
@@ -64,6 +65,7 @@ export async function executionApi(request, env, callProvider = (url, options) =
       signal: controller.signal,
     });
     if (!response.ok) return json({ error: "The execution provider rejected this run. Check the runner configuration or quota." }, 502);
+    stage = "response";
     const result = await response.json();
     if (!result || typeof result.status !== "string") return json({ error: "The execution provider returned an invalid result." }, 502);
     if (result.error || result.status !== "success") return json({ error: "The provider could not complete this run. Check the runner quota or try again." }, 502);
@@ -79,8 +81,10 @@ export async function executionApi(request, env, callProvider = (url, options) =
     const category = /illegal invocation/i.test(error.message) ? "fetch receiver" :
       error.name === "TimeoutError" || error.name === "AbortError" ? "timeout" :
       error instanceof SyntaxError ? "response format" : "transport";
-    const message = error.message?.match(/illegal invocation|invalid header|invalid value|network connection|network error|disallowed|not implemented|fetch failed|cannot assign/i)?.[0];
-    console.error("Hosted compiler request failed:", category, message);
+    const message = stage === "fetch" && !/header|value|byte/i.test(error.message ?? "")
+      ? String(error.message ?? "").replaceAll(apiKey, "[redacted]").slice(0, 180)
+      : "";
+    console.error("Hosted compiler request failed:", stage, category, message);
     return json({ error: "The execution provider is unavailable or timed out." }, 502);
   } finally {
     clearTimeout(timer);
