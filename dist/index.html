@@ -15,10 +15,12 @@
 <script defer src="vendor/mode/css/css.js"></script>
 <script defer src="vendor/mode/htmlmixed/htmlmixed.js"></script>
 <script defer src="vendor/mode/python/python.js"></script>
+<script defer src="vendor/mode/sql/sql.js"></script>
 <script defer src="snapshot.js"></script>
 <script defer src="diff.js"></script>
 <script defer src="editor.js"></script>
 <script defer src="python-sandbox.js"></script>
+<script defer src="sqlite-sandbox.js"></script>
 <script defer src="console.js"></script>
 <script defer src="preview.js"></script>
 <script defer src="runtimes.js"></script>
@@ -40,6 +42,7 @@
     <div id="runtime-list">
       <button type="button" data-runtime="javascript" data-search="javascript js browser">JavaScript <small>Browser runner</small></button>
       <button type="button" data-runtime="web" data-search="html css javascript js website web preview">HTML / CSS / JS <small>Website preview</small></button>
+      <button type="button" data-runtime="sqlite" data-search="sqlite sql database queries">SQLite <small>Browser database</small></button>
       <button type="button" data-runtime="python" data-search="python py browser">Python <small>Browser runner</small></button>
     </div>
     <p id="runtime-empty" hidden>No matching runtimes.</p>

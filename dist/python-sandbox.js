@@ -1,13 +1,45 @@
-const pythonSandboxDocument = String.raw`<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; base-uri 'none'; form-action 'none'">
-<title>Tracepad Python sandbox</title>
-</head>
-<body>
-<script>
+function startSandboxFrame(runtimeWorker) {
+window.addEventListener("message", (event) => {
+  if (event.source !== window.parent || event.data?.type !== "run" ||
+      typeof event.data.code !== "string" || !event.ports[0]) return;
+
+  const port = event.ports[0];
+  const url = URL.createObjectURL(new Blob(["(" + runtimeWorker.toString() + ")()"], { type: "text/javascript" }));
+  let worker;
+  try {
+    worker = new Worker(url);
+    worker.addEventListener("message", ({ data }) => {
+      URL.revokeObjectURL(url);
+      port.postMessage(data);
+      if (data.type === "done" || data.type === "failed") worker.terminate();
+    });
+    worker.addEventListener("error", (event) => {
+      event.preventDefault();
+      URL.revokeObjectURL(url);
+      port.postMessage({ type: "failed", text: "The runtime worker could not start." });
+      worker.terminate();
+    });
+    window.addEventListener("pagehide", () => {
+      worker.terminate();
+      URL.revokeObjectURL(url);
+    }, { once: true });
+    worker.postMessage({ code: event.data.code, stdin: event.data.stdin });
+  } catch {
+    port.postMessage({ type: "failed", text: "This browser could not start the runtime sandbox." });
+    worker?.terminate();
+    URL.revokeObjectURL(url);
+  }
+}, { once: true });
+}
+
+function browserRuntimeDocument(worker, assets) {
+  const policy = "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' " + assets +
+    "; worker-src blob:; connect-src " + assets + "; base-uri 'none'; form-action 'none'";
+  return '<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer">' +
+    '<meta http-equiv="Content-Security-Policy" content="' + policy + '">' +
+    "<script>(" + startSandboxFrame.toString() + ")(" + worker.toString() + ");</script>";
+}
+
 async function pythonWorker() {
   const send = self.postMessage.bind(self);
   Object.defineProperty(self, "postMessage", { value: undefined });
@@ -40,38 +72,4 @@ async function pythonWorker() {
     }
   }, { once: true });
 }
-
-window.addEventListener("message", (event) => {
-  if (event.source !== window.parent || event.data?.type !== "run" ||
-      typeof event.data.code !== "string" || typeof event.data.stdin !== "string" || !event.ports[0]) return;
-
-  const port = event.ports[0];
-  const url = URL.createObjectURL(new Blob(["(" + pythonWorker.toString() + ")()"], { type: "text/javascript" }));
-  let worker;
-  try {
-    worker = new Worker(url);
-    worker.addEventListener("message", ({ data }) => {
-      URL.revokeObjectURL(url);
-      port.postMessage(data);
-      if (data.type === "done" || data.type === "failed") worker.terminate();
-    });
-    worker.addEventListener("error", (event) => {
-      event.preventDefault();
-      URL.revokeObjectURL(url);
-      port.postMessage({ type: "failed", text: "The Python worker could not start." });
-      worker.terminate();
-    });
-    window.addEventListener("pagehide", () => {
-      worker.terminate();
-      URL.revokeObjectURL(url);
-    }, { once: true });
-    worker.postMessage({ code: event.data.code, stdin: event.data.stdin });
-  } catch {
-    port.postMessage({ type: "failed", text: "This browser could not start the Python sandbox." });
-    worker?.terminate();
-    URL.revokeObjectURL(url);
-  }
-}, { once: true });
-</script>
-</body>
-</html>`;
+const pythonSandboxDocument = browserRuntimeDocument(pythonWorker, "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/");

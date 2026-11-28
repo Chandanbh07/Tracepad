@@ -47,3 +47,7 @@ Each shared snapshot contains one JavaScript file. Snapshot URLs are capped at 1
 Open **Runtimes**, choose **Python**, and use **Standard input** for programs that read stdin. The first run downloads the pinned Pyodide runtime. Code and input execute in an isolated browser worker without an API key. After startup, each run has a three-second execution limit. Some packages that require native system capabilities are outside the browser runtime's scope.
 
 Build the Sites deployment artifact with `node scripts/build-worker.mjs`. The static HTTP command above also serves the browser runtimes.
+
+## Browser SQLite
+
+Choose **Runtimes → SQLite** to open a starter query. **Run SQLite** executes the active SQL file against a fresh in-memory database and displays result columns, rows, and errors in the console. Include any CREATE and INSERT statements your query needs in the same file. The database is recreated on each run. No API key is required.

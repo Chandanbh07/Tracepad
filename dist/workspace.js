@@ -28,6 +28,7 @@ function languageFor(path) {
   if (["js", "mjs", "cjs"].includes(extension)) return ["JavaScript", "javascript", "JS"];
   if (["html", "htm"].includes(extension)) return ["HTML", "htmlmixed", "HTML"];
   if (extension === "py") return ["Python", "python", "PY"];
+  if (extension === "sql") return ["SQLite", "text/x-sql", "SQL"];
   if (extension === "css") return ["CSS", "css", "CSS"];
   if (extension === "json") return ["JSON", "application/json", "JSON"];
   return ["Plain text", null, "TXT"];
@@ -66,16 +67,17 @@ function setupWorkspace() {
       return;
     }
     const python = runtime === "python";
-    const language = python ? "Python" : "JavaScript";
+    const sqlite = runtime === "sqlite";
+    const language = python ? "Python" : sqlite ? "SQLite" : "JavaScript";
     const existing = [...files.keys()].find((path) => languageFor(path)[0] === language);
     if (existing) return openFile(existing, true);
-    const base = python ? "main" : "scratch";
-    const extension = python ? ".py" : ".js";
+    const base = python ? "main" : sqlite ? "query" : "scratch";
+    const extension = python ? ".py" : sqlite ? ".sql" : ".js";
     let path = base + extension;
     for (let suffix = 2; [...files.keys()].some((name) => name === path || name.startsWith(path + "/")); suffix++) {
       path = base + "-" + suffix + extension;
     }
-    files.set(path, python ? 'name = input("Name: ")\nprint(f"Hello, {name}!")\n' : starterJavaScript);
+    files.set(path, python ? 'name = input("Name: ")\nprint(f"Hello, {name}!")\n' : sqlite ? "CREATE TABLE tasks (title TEXT, done INTEGER);\nINSERT INTO tasks VALUES ('Review the query', 0), ('Set up SQLite', 1);\nSELECT title FROM tasks WHERE done = 0;\n" : starterJavaScript);
     openFile(path, true);
   }, () => languageFor(active)[0]);
 

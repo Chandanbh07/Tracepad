@@ -9,11 +9,12 @@ function setupRuntimeCatalog(openRuntime, activeLanguage) {
   function update() {
     const language = activeLanguage();
     const python = language === "Python";
-    const runnable = python || language === "JavaScript";
+    const sqlite = language === "SQLite";
+    const runnable = python || sqlite || language === "JavaScript";
     stdinPanel.hidden = !python;
-    runButton.textContent = python ? "Run Python" : "Run JavaScript";
+    runButton.textContent = runnable ? "Run " + language : "Run";
     runButton.disabled = Boolean(activeRun) || !runnable;
-    runButton.dataset.runtime = python ? "python" : "javascript";
+    runButton.dataset.runtime = language.toLowerCase();
     runButton.dataset.unsupported = runnable ? "" : "true";
     runButton.title = runnable ? "Ctrl or Command + Enter" : "Select a runnable file";
     if (!activeRun) runStatus.textContent = runnable ? "Ready" : "Select a runnable file";
