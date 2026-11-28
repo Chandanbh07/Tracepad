@@ -1,4 +1,4 @@
-const themeToggle = document.querySelector("#theme-toggle");
+
 const dockLayout = document.querySelector("#project-layout");
 const explorerToggle = document.querySelector("#explorer-toggle");
 const outputToggle = document.querySelector("#output-toggle");
@@ -68,33 +68,6 @@ dockResizer.addEventListener("keydown", (event) => {
   event.preventDefault();
   resizeOutput(outputWidth + (event.key === "ArrowLeft" ? 3 : -3));
 });
-
-function setWorkbenchTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  const label = theme === "light" ? "Dark mode" : "Light mode";
-  themeToggle.title = label;
-  themeToggle.setAttribute("aria-label", label);
-}
-try {
-  setWorkbenchTheme(localStorage.getItem("tracepad.theme") === "light" ? "light" : "dark");
-} catch {}
-themeToggle.addEventListener("click", () => {
-  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  setWorkbenchTheme(theme);
-  try { localStorage.setItem("tracepad.theme", theme); } catch {}
-});
-
-const accountLink = document.querySelector("#account-link");
-const returnPath = location.pathname + location.search;
-const accountParams = new URLSearchParams({ return_to: returnPath });
-if (accountLink) {
-  accountLink.href = "/signin-with-chatgpt?" + accountParams;
-  fetch("/api/account").then((response) => response.ok ? response.json() : null).then((account) => {
-    if (!account?.signedIn) return;
-    accountLink.textContent = "Sign out";
-    accountLink.href = "/signout-with-chatgpt?" + accountParams;
-  }).catch(() => {});
-}
 
 function configurePaneResize(handle, container, axis, property, initial, minimum, maximum, measure) {
   let value = initial;

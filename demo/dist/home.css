@@ -59,6 +59,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8057
 .workflow-steps article{padding:.8rem 0;border-top:1px solid #d5c6ea}
 .workflow-steps h3,.workflow-steps p{margin:.1rem 0 .3rem}
 .site-footer{padding-block:1.5rem;flex-wrap:wrap}
+.nav-actions{display:flex;align-items:center;justify-content:flex-end;gap:.65rem;flex-wrap:wrap}
+#theme-toggle{border:1px solid var(--line);border-radius:.5rem;background:var(--paper);color:var(--ink);padding:.35rem .55rem;cursor:pointer}
+#account-link{font-size:.9rem;text-underline-offset:.2em}
+[data-theme=dark]{color-scheme:dark;--ink:#f1eaff;--muted:#cbbede;--accent:#a988e9;--paper:#171122;--line:#45375a}
+[data-theme=dark] .hero{background:radial-gradient(ellipse at 82% 42%,#352344 0,transparent 58%),#20172d}
+[data-theme=dark] .button{background:#a988e9;color:#241535}
+[data-theme=dark] .button:hover{background:#bea5ef}
+[data-theme=dark] :is(.filters button,#language-query,.language-card){background:#21182e}
+[data-theme=dark] :is(.filters button[aria-pressed=true],.language-card:hover){background:#3a2754;color:#f1eaff;border-color:#805fac}
+[data-theme=dark] .workflow{background:#21182e}
+[data-theme=dark] .workflow-steps article{border-color:var(--line)}
 @media(max-width:740px){
   .wrap{width:calc(100% - 2rem)}
   .hero-grid,.workflow-grid{grid-template-columns:1fr}

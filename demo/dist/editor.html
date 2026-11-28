@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,8 @@
 <script defer src="runtimes.js?v=editor-controls-1"></script>
 <script defer src="vendor/fflate/umd/index.js"></script>
 <script defer src="project-zip.js?v=editor-controls-1"></script>
-<script defer src="workbench.js?v=debug-share-1"></script>
+<script defer src="site-preferences.js"></script>
+<script defer src="workbench.js?v=public-account-1"></script>
 <script defer src="workspace.js?v=home-1"></script>
 </head>
 <body>
@@ -38,7 +39,7 @@
   <header class="app-header">
     <div class="header-start"><button id="explorer-toggle" type="button" aria-controls="explorer" aria-expanded="false" aria-label="Toggle Explorer" title="Toggle Explorer">☰</button>
     <a class="brand" href="/" style="color:inherit;text-decoration:none"><img class="brand-logo" src="tracepad-mark.svg" alt="" width="30" height="30"><h1>Tracepad</h1></a></div>
-    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><a id="run-feedback" href="#console-title" aria-live="polite" hidden></a><button id="theme-toggle" type="button" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g><path class="theme-moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg></button></div>
+    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><a id="run-feedback" href="#console-title" aria-live="polite" hidden></a><button id="theme-toggle" type="button" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g><path class="theme-moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg></button><a id="account-link" href="https://tracepad-debug-demo.leftfairy32.chatgpt.site/signin-with-chatgpt?return_to=%2Feditor.html" target="_top">Sign in</a></div>
   </header>
   <p class="demo-guide">Run the sample, click the error location, change <code>task.filter</code> to <code>tasks.filter</code>, then run again and share your fix.</p>
   <dialog id="runtime-catalog" aria-labelledby="runtime-title">

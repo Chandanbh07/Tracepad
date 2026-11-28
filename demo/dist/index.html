@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Write, run, debug, and share code in Tracepad, a browser-based code workspace.">
   <title>Tracepad — Code, run, debug</title>
   <link rel="icon" href="tracepad-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="home.css?v=account-1">
+  <script defer src="site-preferences.js"></script>
   <script defer src="home.js"></script>
 </head>
 <body>
@@ -18,7 +19,11 @@
         <a href="#workflow">Workflow</a>
         <a href="https://github.com/Chandanbh07/Tracepad">GitHub</a>
       </nav>
-      <a class="button button-small" href="editor.html">Open editor</a>
+      <div class="nav-actions">
+        <button id="theme-toggle" type="button" data-text-icon aria-label="Switch to dark mode" title="Switch to dark mode">☾</button>
+        <a id="account-link" href="https://tracepad-debug-demo.leftfairy32.chatgpt.site/signin-with-chatgpt?return_to=%2F" target="_top">Sign in</a>
+        <a class="button button-small" href="editor.html">Open editor</a>
+      </div>
     </div>
   </header>
   <main>
