@@ -37,7 +37,7 @@ function setupRuntimeCatalog(openRuntime, activeLanguage) {
       hostedReady = false;
     }
     for (const choice of choices.filter((item) => item.hasAttribute("data-hosted"))) {
-      choice.querySelector("small").textContent = hostedReady ? "Hosted runner" : "Setup required";
+      choice.querySelector("small").textContent = hostedReady ? "Hosted runner" : "Runs in private workspace";
     }
     if (Object.values(hostedRuntimes).some((runtime) => runtime.label === activeLanguage())) update();
   }
@@ -58,15 +58,20 @@ function setupRuntimeCatalog(openRuntime, activeLanguage) {
     stdinPanel.hidden = !python && !hosted;
     input.placeholder = "Input for programs that read stdin";
     note.textContent = python ? "The first run downloads Python. Code and input execute in this browser."
-      : hostedReady ? "Running sends the active file and standard input to OneCompiler."
-      : "Hosted compilation needs a OneCompiler key in Tracepad’s server settings.";
+      : hostedReady ? "Running sends the active file and standard input to OneCompiler." : "";
+    if (hosted && !hostedReady) {
+      const link = document.createElement("a");
+      link.href = "https://tracepad-js-editor.leftfairy32.chatgpt.site/";
+      link.textContent = "Open the private workspace";
+      note.append("This runtime needs hosted execution. ", link, " to run it.");
+    }
     runButton.textContent = "Run";
     runButton.disabled = Boolean(activeRun) || !runnable;
     runButton.dataset.runtime = hosted ?? language.toLowerCase();
     runButton.dataset.hosted = hosted ?? "";
     runButton.dataset.unsupported = runnable ? "" : "true";
     runButton.title = runnable ? "Ctrl or Command + Enter" : "Select a runnable file";
-    if (!activeRun) runStatus.textContent = runnable ? "Ready" : hosted ? "Hosted setup required" : "Select a runnable file";
+    if (!activeRun) runStatus.textContent = runnable ? "Ready" : hosted ? "Private runner only" : "Select a runnable file";
   }
 
   refreshHostedStatus();

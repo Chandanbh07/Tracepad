@@ -398,7 +398,7 @@ function setupWorkspace() {
   openFile(active);
   const url = new URL(location.href);
   const requested = url.searchParams.get("language");
-  if (["javascript", "python", "html", "css", "sqlite"].includes(requested)) {
+  if (["javascript", "python", "html", "css", "sqlite"].includes(requested) || Object.hasOwn(hostedRuntimes, requested)) {
     url.searchParams.delete("language");
     history.replaceState(null, "", url);
     openRuntime(requested);

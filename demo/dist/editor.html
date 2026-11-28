@@ -27,12 +27,12 @@
 <script defer src="sqlite-sandbox.js"></script>
 <script defer src="console.js?v=debug-share-1"></script>
 <script defer src="preview.js?v=panes-1"></script>
-<script defer src="runtimes.js?v=editor-controls-1"></script>
+<script defer src="runtimes.js?v=full-picker-1"></script>
 <script defer src="vendor/fflate/umd/index.js"></script>
 <script defer src="project-zip.js?v=editor-controls-1"></script>
 <script defer src="site-preferences.js?v=provider-auth-1"></script>
 <script defer src="workbench.js?v=public-account-1"></script>
-<script defer src="workspace.js?v=home-1"></script>
+<script defer src="workspace.js?v=full-picker-1"></script>
   <script type="module" src="account-link.js"></script>
 </head>
 <body>
@@ -53,14 +53,23 @@
     <div id="runtime-list">
       <section class="runtime-group"><h3>Programming</h3><div class="runtime-grid">
         <button type="button" data-runtime="python" data-search="python py browser"><img src="logos/python.svg" alt="" width="32" height="32"><span>Python</span><small>Browser runner</small></button>
+        <button type="button" data-runtime="java" data-hosted data-search="java compiler"><img src="logos/java.svg" alt="" width="32" height="32"><span>Java</span><small>Runs in private workspace</small></button>
+        <button type="button" data-runtime="c" data-hosted data-search="c compiler"><img src="logos/c.svg" alt="" width="32" height="32"><span>C</span><small>Runs in private workspace</small></button>
+        <button type="button" data-runtime="cpp" data-hosted data-search="c++ cpp compiler"><img src="logos/cpp.svg" alt="" width="32" height="32"><span>C++</span><small>Runs in private workspace</small></button>
         <button type="button" data-runtime="javascript" data-search="javascript js browser"><img src="logos/javascript.svg" alt="" width="32" height="32"><span>JavaScript</span><small>Browser runner</small></button>
+        <button type="button" data-runtime="typescript" data-hosted data-search="typescript ts compiler"><img src="logos/typescript.svg" alt="" width="32" height="32"><span>TypeScript</span><small>Runs in private workspace</small></button>
+        <button type="button" data-runtime="go" data-hosted data-search="go golang compiler"><img src="logos/go.svg" alt="" width="32" height="32"><span>Go</span><small>Runs in private workspace</small></button>
+        <button type="button" data-runtime="rust" data-hosted data-search="rust rs compiler"><img src="logos/rust.svg" alt="" width="32" height="32"><span>Rust</span><small>Runs in private workspace</small></button>
+        <button type="button" data-runtime="csharp" data-hosted data-search="c# csharp dotnet compiler"><img src="logos/csharp.svg" alt="" width="32" height="32"><span>C#</span><small>Runs in private workspace</small></button>
       </div></section>
       <section class="runtime-group"><h3>Web</h3><div class="runtime-grid">
         <button type="button" data-runtime="html" data-search="html website web preview"><img src="logos/web.svg" alt="" width="32" height="32"><span>HTML</span><small>Website preview</small></button>
         <button type="button" data-runtime="css" data-search="css stylesheet web"><img src="logos/css.svg" alt="" width="32" height="32"><span>CSS</span><small>Stylesheet</small></button>
+        <button type="button" data-runtime="nodejs" data-hosted data-search="nodejs node.js javascript server"><img src="logos/nodejs.svg" alt="" width="32" height="32"><span>Node.js</span><small>Runs in private workspace</small></button>
       </div></section>
       <section class="runtime-group"><h3>Databases</h3><div class="runtime-grid">
         <button type="button" data-runtime="sqlite" data-search="sqlite sql database queries"><img src="logos/sqlite.svg" alt="" width="32" height="32"><span>SQLite</span><small>Browser database</small></button>
+        <button type="button" data-runtime="postgresql" data-hosted data-search="postgresql postgres pgsql sql database"><img src="logos/postgresql.svg" alt="" width="32" height="32"><span>PostgreSQL</span><small>Runs in private workspace</small></button>
       </div></section>
     </div>
     <p id="runtime-empty" hidden>No matching runtimes.</p>
