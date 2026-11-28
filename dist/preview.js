@@ -64,6 +64,12 @@ function buildPreview(files, entry) {
   return { documentSource, notices };
 }
 
+function findWebsiteEntry(files, active) {
+  if (/\.html?$/i.test(active) && files.has(active)) return active;
+  if (files.has("index.html")) return "index.html";
+  return [...files.keys()].find((path) => /\.html?$/i.test(path));
+}
+
 function setupWebsitePreview(files, getActivePath) {
   const open = document.querySelector("#open-preview");
   const panel = document.querySelector("#website-preview");
@@ -89,9 +95,7 @@ function setupWebsitePreview(files, getActivePath) {
   }
 
   function render(force = false) {
-    const htmlFiles = [...files.keys()].filter((path) => /\.html?$/i.test(path));
-    const active = getActivePath();
-    const entry = htmlFiles.includes(active) ? active : htmlFiles.includes("index.html") ? "index.html" : htmlFiles[0];
+    const entry = findWebsiteEntry(files, getActivePath());
     const { documentSource, notices } = buildPreview(entry ? files : previewExample, entry ?? "index.html");
     status.textContent = entry ?? "Interactive example. Create index.html to preview your project.";
     const signature = JSON.stringify([documentSource, notices]);
@@ -126,13 +130,19 @@ function setupWebsitePreview(files, getActivePath) {
     const data = event.data;
     if (data?.tracepadPreview === true && typeof data.text === "string") showLog(data.kind, data.text);
   });
-  open.addEventListener("click", () => {
-    if (!panel.hidden) return close();
+  function show() {
+    clearTimeout(timer);
     panel.hidden = false;
     layout.classList.add("has-preview");
     open.setAttribute("aria-expanded", "true");
     render();
     editor?.refresh();
+    document.querySelector("#preview-title").focus();
+  }
+
+  open.addEventListener("click", () => {
+    if (panel.hidden) show();
+    else close();
   });
   document.querySelector("#refresh-preview").addEventListener("click", () => {
     clearTimeout(timer);
@@ -140,9 +150,11 @@ function setupWebsitePreview(files, getActivePath) {
   });
   document.querySelector("#close-preview").addEventListener("click", close);
 
-  return () => {
+  function schedule() {
     if (panel.hidden) return;
     clearTimeout(timer);
     timer = setTimeout(render, 450);
-  };
+  }
+
+  return { show, schedule };
 }

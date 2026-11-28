@@ -57,11 +57,12 @@ function setupWorkspace() {
   let tabs = data.tabs;
   let active = data.active;
   let renamePath = null;
-  const updatePreview = setupWebsitePreview(files, () => active);
+  const websitePreview = setupWebsitePreview(files, () => active);
   const updateRuntime = setupRuntimeCatalog((runtime) => {
     if (runtime === "web") {
-      const preview = document.querySelector("#open-preview");
-      if (preview.getAttribute("aria-expanded") !== "true") preview.click();
+      const entry = findWebsiteEntry(files, active);
+      if (entry && entry !== active) openFile(entry, true);
+      websitePreview.show();
       return;
     }
     const python = runtime === "python";
@@ -89,7 +90,7 @@ function setupWorkspace() {
 
   function recordEdit() {
     files.set(active, readCode());
-    updatePreview();
+    websitePreview.schedule();
     persist();
   }
 
@@ -181,7 +182,7 @@ function setupWorkspace() {
     share.setAttribute("aria-expanded", "false");
     renderTree();
     renderTabs();
-    updatePreview();
+    websitePreview.schedule();
     if (save) {
       persist();
       if (editor) editor.focus();
