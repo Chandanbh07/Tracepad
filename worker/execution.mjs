@@ -1,4 +1,4 @@
-const endpoint = "https://api.onecompiler.org/v1/run";
+const endpoint = "https://api.onecompiler.com/v1/run";
 const maxRequest = 96 * 1024;
 const hostedFiles = Object.freeze({ python: "main.py", java: "Main.java", c: "main.c", cpp: "main.cpp" });
 
