@@ -16,16 +16,17 @@ function runCode() {
   if (activeRun || runButton.dataset.unsupported) return;
 
   const code = readCode();
-  if (runButton.dataset.runtime === "python") return runHostedPython(code);
+  const python = runButton.dataset.runtime === "python";
+  const stdin = python ? document.querySelector("#python-input").value : "";
   const frame = document.createElement("iframe");
   const channel = new MessageChannel();
   frame.hidden = true;
-  frame.title = "JavaScript sandbox";
+  frame.title = python ? "Python sandbox" : "JavaScript sandbox";
   frame.setAttribute("sandbox", "allow-scripts");
-  frame.src = "sandbox.html";
+  frame.src = python ? "python-sandbox.html" : "sandbox.html";
   output.replaceChildren();
   runButton.disabled = true;
-  runStatus.textContent = "Running";
+  runStatus.textContent = python ? "Loading Python" : "Running";
   activeRun = frame;
   let messages = 0;
   let timer;
@@ -42,11 +43,12 @@ function runCode() {
   }
 
   function transferCode() {
-    frame.contentWindow.postMessage({ type: "run", code }, "*", [channel.port2]);
+    frame.contentWindow.postMessage({ type: "run", code, stdin }, "*", [channel.port2]);
   }
 
   channel.port1.onmessage = ({ data }) => {
     if (data?.type === "ready") {
+      runStatus.textContent = "Running";
       clearTimeout(timer);
       timer = setTimeout(() => finish("Timed out", "Execution stopped after 3 seconds."), timeLimit);
       return;
@@ -66,7 +68,10 @@ function runCode() {
   };
 
   frame.addEventListener("load", transferCode, { once: true });
-  timer = setTimeout(() => finish("Unavailable", "The JavaScript sandbox did not start."), 8000);
+  const startupError = python
+    ? "Python did not load. Check your connection and try again."
+    : "The JavaScript sandbox did not start.";
+  timer = setTimeout(() => finish("Unavailable", startupError), python ? 35000 : 8000);
   document.body.append(frame);
 }
 
