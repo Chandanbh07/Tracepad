@@ -33,6 +33,23 @@ function runCode() {
 
   const code = readCode();
   const path = document.querySelector("#share").dataset.path;
+  if (runButton.dataset.handoff) {
+    output.replaceChildren();
+    try {
+      const bytes = zipProject(new Map([[path, code]]));
+      if (bytes.length > 11000) throw new Error("This file is too large to transfer by link. Download it and open it in the private workspace.");
+      const link = document.createElement("a");
+      link.href = "https://tracepad-js-editor.leftfairy32.chatgpt.site/#project=" + btoa(String.fromCharCode(...bytes));
+      link.textContent = "Open code in the private runner";
+      output.append(link);
+      appendOutput("Choose Open workspace copy, then Run. Enter standard input there if your program needs it.");
+      showRunStatus("Ready for private runner");
+    } catch (error) {
+      appendOutput(error.message, "error");
+      showRunStatus("Could not prepare run");
+    }
+    return;
+  }
   if (runButton.dataset.hosted) return runHostedCode(runButton.dataset.hosted, code);
   const runtime = runButton.dataset.runtime;
   const python = runtime === "python";
@@ -144,9 +161,13 @@ async function runHostedCode(language, code) {
   }
 
   try {
+    const { getAuthClient } = await import("./auth-client.js");
+    const auth = await getAuthClient();
+    const session = (await auth?.auth.getSession())?.data.session;
+    if (!session) return finish("Sign in required", "Sign in to Tracepad to use the hosted compiler.");
     const response = await fetch("/api/run", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
       body: JSON.stringify({ language, code, stdin: document.querySelector("#python-input").value }),
       signal,
     });

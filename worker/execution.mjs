@@ -36,9 +36,10 @@ async function readInput(request) {
   return JSON.parse(text + decoder.decode());
 }
 
-export async function executionApi(request, env, callProvider = (url, options) => globalThis.fetch(url, options)) {
+export async function executionApi(request, env, callProvider = (url, options) => globalThis.fetch(url, options),
+  authenticate = (request) => Boolean(request.headers.get("oai-authenticated-user-id"))) {
   const url = new URL(request.url);
-  if (!request.headers.get("oai-authenticated-user-id")) return json({ error: "Sign in to use hosted runtimes." }, 401);
+  if (!await authenticate(request)) return json({ error: "Sign in to use hosted runtimes." }, 401);
   const apiKey = env.ONECOMPILER_API_KEY?.trim();
   if (url.pathname === "/api/runtimes" && request.method === "GET") {
     return json({ hosted: Boolean(apiKey) });
