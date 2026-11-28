@@ -3,6 +3,15 @@ const runStatus = document.querySelector("#run-status");
 const output = document.querySelector("#output");
 const timeLimit = 3000;
 let activeRun;
+let stopActiveRun;
+const stopRunButton = document.querySelector("#stop-run");
+const runFeedback = document.querySelector("#run-feedback");
+
+function showRunStatus(status) {
+  runStatus.textContent = status;
+  runFeedback.textContent = status + " · View console";
+  runFeedback.hidden = false;
+}
 
 function appendOutput(text, kind) {
   const line = document.createElement("p");
@@ -27,7 +36,9 @@ function runCode() {
   else frame.src = "sandbox.html";
   output.replaceChildren();
   runButton.disabled = true;
-  runStatus.textContent = python ? "Loading Python" : "Running";
+  showRunStatus(python ? "Loading Python" : "Running");
+  stopRunButton.hidden = false;
+  stopActiveRun = () => finish("Stopped", "Run cancelled.");
   activeRun = frame;
   let messages = 0;
   let timer;
@@ -39,7 +50,9 @@ function runCode() {
     frame.remove();
     activeRun = null;
     runButton.disabled = Boolean(runButton.dataset.unsupported);
-    runStatus.textContent = status;
+    stopRunButton.hidden = true;
+    stopActiveRun = null;
+    showRunStatus(status);
     if (message) appendOutput(message, status === "Finished" ? "" : "error");
   }
 
@@ -49,7 +62,7 @@ function runCode() {
 
   channel.port1.onmessage = ({ data }) => {
     if (data?.type === "ready") {
-      runStatus.textContent = "Running";
+      showRunStatus("Running");
       clearTimeout(timer);
       timer = setTimeout(() => finish("Timed out", "Execution stopped after 3 seconds."), timeLimit);
       return;
@@ -77,6 +90,14 @@ function runCode() {
 }
 
 runButton.addEventListener("click", runCode);
+stopRunButton.addEventListener("click", () => {
+  stopActiveRun?.();
+  runButton.focus();
+});
+runFeedback.addEventListener("click", (event) => {
+  event.preventDefault();
+  document.querySelector("#console-title").focus();
+});
 window.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.isComposing) return;
   event.preventDefault();

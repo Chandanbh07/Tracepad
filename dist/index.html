@@ -28,7 +28,7 @@
 <main>
   <header class="app-header">
     <div class="brand"><span class="mark" aria-hidden="true">[ ]</span><h1>Tracepad</h1></div>
-    <div class="actions"><button id="runtimes" type="button" hidden>Runtimes</button><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download file</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button></div>
+    <div class="actions"><button id="runtimes" type="button" hidden>Runtimes</button><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download file</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button><button id="stop-run" type="button" hidden>Stop</button><a id="run-feedback" href="#console-title" aria-live="polite" hidden></a></div>
   </header>
   <dialog id="runtime-catalog" aria-labelledby="runtime-title">
     <header class="runtime-header">
@@ -124,7 +124,7 @@ console.log(openTasks.map((task) => task.title));
   </section>
   <section class="console" aria-labelledby="console-title">
     <header class="file-bar">
-      <h2 id="console-title">Console</h2>
+      <h2 id="console-title" tabindex="-1">Console</h2>
       <span id="run-status" role="status">Ready</span>
     </header>
     <div id="python-input-panel" hidden>
