@@ -71,7 +71,19 @@ export async function executionApi(request, env, callProvider = (url, options) =
     stage = "response";
     const result = await response.json();
     if (!result || typeof result.status !== "string") return json({ error: "The execution provider returned an invalid result." }, 502);
-    if (result.error || result.status !== "success") return json({ error: "The provider could not complete this run. Check the runner quota or try again." }, 502);
+    if (result.error || result.status !== "success") {
+      const code = typeof result.error === "string" ? /^E\d{3}\b/.exec(result.error)?.[0] : undefined;
+      const messages = {
+        E001: "OneCompiler timed out.",
+        E002: "OneCompiler API quota exceeded. Check available credits.",
+        E003: "OneCompiler rejected the saved API key.",
+        E004: "OneCompiler did not receive an API key.",
+        E005: "OneCompiler rejected the length of standard input.",
+        E006: "OneCompiler does not support this runtime.",
+      };
+      const message = messages[code] ?? "OneCompiler rejected the run without a recognized error code.";
+      return json({ error: message }, 502);
+    }
     const output = (value) => typeof value === "string" ? value.slice(0, 16000) : "";
     return json({
       status: result.status,
