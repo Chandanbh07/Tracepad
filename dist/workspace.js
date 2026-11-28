@@ -28,6 +28,9 @@ function languageFor(path) {
   if (["js", "mjs", "cjs"].includes(extension)) return ["JavaScript", "javascript", "JS"];
   if (["html", "htm"].includes(extension)) return ["HTML", "htmlmixed", "HTML"];
   if (extension === "py") return ["Python", "python", "PY"];
+  if (extension === "java") return ["Java", "text/x-java", "JAVA"];
+  if (extension === "c") return ["C", "text/x-csrc", "C"];
+  if (["cpp", "cc", "cxx"].includes(extension)) return ["C++", "text/x-c++src", "C++"];
   if (extension === "sql") return ["SQLite", "text/x-sql", "SQL"];
   if (extension === "css") return ["CSS", "css", "CSS"];
   if (extension === "json") return ["JSON", "application/json", "JSON"];
@@ -68,16 +71,17 @@ function setupWorkspace() {
     }
     const python = runtime === "python";
     const sqlite = runtime === "sqlite";
-    const language = python ? "Python" : sqlite ? "SQLite" : "JavaScript";
+    const hosted = hostedRuntimes[runtime];
+    const language = hosted?.label ?? (python ? "Python" : sqlite ? "SQLite" : "JavaScript");
     const existing = [...files.keys()].find((path) => languageFor(path)[0] === language);
     if (existing) return openFile(existing, true);
-    const base = python ? "main" : sqlite ? "query" : "scratch";
-    const extension = python ? ".py" : sqlite ? ".sql" : ".js";
+    const base = hosted?.base ?? (python ? "main" : sqlite ? "query" : "scratch");
+    const extension = hosted?.extension ?? (python ? ".py" : sqlite ? ".sql" : ".js");
     let path = base + extension;
     for (let suffix = 2; [...files.keys()].some((name) => name === path || name.startsWith(path + "/")); suffix++) {
       path = base + "-" + suffix + extension;
     }
-    files.set(path, python ? 'name = input("Name: ")\nprint(f"Hello, {name}!")\n' : sqlite ? "CREATE TABLE tasks (title TEXT, done INTEGER);\nINSERT INTO tasks VALUES ('Review the query', 0), ('Set up SQLite', 1);\nSELECT title FROM tasks WHERE done = 0;\n" : starterJavaScript);
+    files.set(path, hosted?.starter ?? (python ? 'name = input("Name: ")\nprint(f"Hello, {name}!")\n' : sqlite ? "CREATE TABLE tasks (title TEXT, done INTEGER);\nINSERT INTO tasks VALUES ('Review the query', 0), ('Set up SQLite', 1);\nSELECT title FROM tasks WHERE done = 0;\n" : starterJavaScript));
     openFile(path, true);
   }, () => languageFor(active)[0]);
 

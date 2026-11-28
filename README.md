@@ -51,3 +51,7 @@ Build the Sites deployment artifact with `node scripts/build-worker.mjs`. The st
 ## Browser SQLite
 
 Choose **Runtimes → SQLite** to open a starter query. **Run SQLite** executes the active SQL file against a fresh in-memory database and displays result columns, rows, and errors in the console. Include any CREATE and INSERT statements your query needs in the same file. The database is recreated on each run. No API key is required.
+
+## Hosted Java, C, and C++
+
+Choose a language from **Runtimes** to open a starter program. The runner sends the active source file and standard input to OneCompiler. Set `ONECOMPILER_API_KEY` as a runtime secret in the private Sites deployment to enable compilation. The catalog shows **Setup required** until the secret is present. The starter files and syntax highlighting are available without the secret.

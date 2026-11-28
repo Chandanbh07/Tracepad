@@ -25,6 +25,7 @@ function runCode() {
   if (activeRun || runButton.dataset.unsupported) return;
 
   const code = readCode();
+  if (runButton.dataset.hosted) return runHostedCode(runButton.dataset.hosted, code);
   const runtime = runButton.dataset.runtime;
   const python = runtime === "python";
   const sqlite = runtime === "sqlite";
@@ -108,3 +109,47 @@ window.addEventListener("keydown", (event) => {
   event.preventDefault();
   runCode();
 });
+
+async function runHostedCode(language, code) {
+  const controller = new AbortController();
+  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]);
+  const run = {};
+  activeRun = run;
+  runButton.disabled = true;
+  stopRunButton.hidden = false;
+  stopActiveRun = () => {
+    controller.abort();
+    finish("Stopped", "Run cancelled in Tracepad.");
+  };
+  output.replaceChildren();
+  showRunStatus("Running on server");
+
+  function finish(status, message) {
+    if (activeRun !== run) return;
+    activeRun = null;
+    stopActiveRun = null;
+    stopRunButton.hidden = true;
+    runButton.disabled = Boolean(runButton.dataset.unsupported);
+    showRunStatus(status);
+    if (message) appendOutput(message, status === "Finished" ? "" : "error");
+  }
+
+  try {
+    const response = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language, code, stdin: document.querySelector("#python-input").value }),
+      signal,
+    });
+    const result = await response.json();
+    if (activeRun !== run) return;
+    if (!response.ok) return finish("Failed", result.error || "Hosted execution failed.");
+    if (result.stdout) appendOutput(result.stdout);
+    if (result.stderr) appendOutput(result.stderr, "error");
+    if (result.exception && result.exception !== result.stderr) appendOutput(result.exception, "error");
+    finish(result.exception || result.stderr ? "Check output" : "Finished",
+      !result.stdout && !result.stderr && !result.exception ? "Finished with no console output." : "");
+  } catch (error) {
+    finish(error.name === "TimeoutError" ? "Timed out" : "Failed", "The hosted runner did not respond.");
+  }
+}
