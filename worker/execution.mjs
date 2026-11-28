@@ -25,7 +25,7 @@ async function readInput(request) {
   return JSON.parse(text + decoder.decode());
 }
 
-export async function executionApi(request, env, callProvider = fetch) {
+export async function executionApi(request, env, callProvider = (url, options) => globalThis.fetch(url, options)) {
   const url = new URL(request.url);
   if (!request.headers.get("oai-authenticated-user-id")) return json({ error: "Sign in to use hosted runtimes." }, 401);
   if (url.pathname === "/api/runtimes" && request.method === "GET") {
@@ -72,7 +72,11 @@ export async function executionApi(request, env, callProvider = fetch) {
       exception: output(result.exception),
       executionTime: Number.isFinite(result.executionTime) ? result.executionTime : null,
     });
-  } catch {
+  } catch (error) {
+    const category = /illegal invocation/i.test(error.message) ? "fetch receiver" :
+      error.name === "TimeoutError" || error.name === "AbortError" ? "timeout" :
+      error instanceof SyntaxError ? "response format" : "transport";
+    console.error("Hosted compiler request failed:", category);
     return json({ error: "The execution provider is unavailable or timed out." }, 502);
   }
 }
