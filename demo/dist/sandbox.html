@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tracepad JavaScript sandbox</title>
+</head>
+<body>
+<script>
+function workerMain() {
+  const send = self.postMessage.bind(self);
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  Object.defineProperty(self, "postMessage", { value: undefined });
+  let entries = 0;
+
+  function format(value) {
+    if (typeof value === "string") return value.slice(0, 4000);
+    if (typeof value === "bigint") return String(value) + "n";
+    if (value instanceof Error) return value.name + ": " + value.message;
+    try {
+      return (JSON.stringify(value) ?? String(value)).slice(0, 4000);
+    } catch {
+      return "[Unserializable value]";
+    }
+  }
+
+  for (const kind of ["log", "info", "warn", "error", "debug"]) {
+    console[kind] = (...values) => {
+      if (++entries > 101) return;
+      send({ type: "log", kind, text: values.slice(0, 20).map(format).join(" ").slice(0, 4000) });
+    };
+  }
+
+  self.addEventListener("message", async ({ data }) => {
+    try {
+      await new AsyncFunction(data)();
+      send({ type: "done" });
+    } catch (error) {
+      const location = /<anonymous>:(\d+):(\d+)/.exec(error?.stack ?? "");
+      send({ type: "failed", text: format(error), line: location ? Number(location[1]) - 2 : null,
+        column: location ? Number(location[2]) : null });
+    }
+  }, { once: true });
+}
+
+window.addEventListener("message", (event) => {
+  if (event.source !== window.parent || event.data?.type !== "run" ||
+      typeof event.data.code !== "string" || !event.ports[0]) return;
+
+  const port = event.ports[0];
+  const url = URL.createObjectURL(new Blob(["(" + workerMain.toString() + ")()"], {
+    type: "text/javascript",
+  }));
+  let worker;
+  try {
+    worker = new Worker(url);
+    worker.addEventListener("message", ({ data }) => {
+      port.postMessage(data);
+      if (data.type === "done" || data.type === "failed") worker.terminate();
+    });
+    worker.addEventListener("error", (error) => {
+      port.postMessage({ type: "failed", text: error.message || "The sandbox worker could not start." });
+      worker.terminate();
+    });
+    window.addEventListener("pagehide", () => worker.terminate(), { once: true });
+    port.postMessage({ type: "ready" });
+    worker.postMessage(event.data.code);
+  } catch {
+    port.postMessage({ type: "failed", text: "This browser could not start the JavaScript sandbox." });
+    worker?.terminate();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}, { once: true });
+</script>
+</body>
+</html>

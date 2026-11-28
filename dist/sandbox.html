@@ -36,7 +36,9 @@ function workerMain() {
       await new AsyncFunction(data)();
       send({ type: "done" });
     } catch (error) {
-      send({ type: "failed", text: format(error) });
+      const location = /<anonymous>:(\d+):(\d+)/.exec(error?.stack ?? "");
+      send({ type: "failed", text: format(error), line: location ? Number(location[1]) - 2 : null,
+        column: location ? Number(location[2]) : null });
     }
   }, { once: true });
 }

@@ -6,8 +6,8 @@
 <title>Tracepad — Browser code editor</title>
 <meta name="description" content="A browser workspace for editing web projects.">
 <link rel="stylesheet" href="vendor/lib/codemirror.css">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="tracepad-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=collapse-1">
 <script defer src="vendor/lib/codemirror.js"></script>
 <script defer src="vendor/mode/javascript/javascript.js"></script>
 <script defer src="vendor/addon/edit/closebrackets.js"></script>
@@ -17,37 +17,57 @@
 <script defer src="vendor/mode/python/python.js"></script>
 <script defer src="vendor/mode/sql/sql.js"></script>
 <script defer src="vendor/mode/clike/clike.js"></script>
-<script defer src="snapshot.js"></script>
+<script defer src="vendor/mode/go/go.js"></script>
+<script defer src="vendor/addon/mode/simple.js"></script>
+<script defer src="vendor/mode/rust/rust.js"></script>
+<script defer src="snapshot.js?v=panes-1"></script>
 <script defer src="diff.js"></script>
-<script defer src="editor.js"></script>
+<script defer src="editor.js?v=panes-1"></script>
 <script defer src="python-sandbox.js"></script>
 <script defer src="sqlite-sandbox.js"></script>
-<script defer src="console.js"></script>
-<script defer src="preview.js"></script>
-<script defer src="runtimes.js"></script>
-<script defer src="workspace.js"></script>
+<script defer src="console.js?v=debug-share-1"></script>
+<script defer src="preview.js?v=panes-1"></script>
+<script defer src="runtimes.js?v=editor-controls-1"></script>
+<script defer src="vendor/fflate/umd/index.js"></script>
+<script defer src="project-zip.js?v=editor-controls-1"></script>
+<script defer src="workbench.js?v=debug-share-1"></script>
+<script defer src="workspace.js?v=collapse-1"></script>
 </head>
 <body>
 <main>
   <header class="app-header">
-    <div class="brand"><span class="mark" aria-hidden="true">[ ]</span><h1>Tracepad</h1></div>
-    <div class="actions"><button id="runtimes" type="button" hidden>Runtimes</button><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="download" type="button">Download file</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run JavaScript</button><button id="stop-run" type="button" hidden>Stop</button><a id="run-feedback" href="#console-title" aria-live="polite" hidden></a></div>
+    <div class="header-start"><button id="explorer-toggle" type="button" aria-controls="explorer" aria-expanded="false" aria-label="Toggle Explorer" title="Toggle Explorer">☰</button>
+    <div class="brand"><img class="brand-logo" src="tracepad-mark.svg" alt="" width="30" height="30"><h1>Tracepad</h1></div></div>
+    <div class="actions"><button id="share" type="button" aria-controls="share-panel" aria-expanded="false">Share snapshot</button><button id="open-preview" type="button" aria-controls="website-preview" aria-expanded="false" hidden>Website preview</button><a id="run-feedback" href="#console-title" aria-live="polite" hidden></a><button id="theme-toggle" type="button" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g><path class="theme-moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg></button><a id="account-link" href="/signin-with-chatgpt?return_to=%2F" target="_top">Log in</a></div>
   </header>
   <dialog id="runtime-catalog" aria-labelledby="runtime-title">
     <header class="runtime-header">
-      <h2 id="runtime-title">Choose a runtime</h2>
+      <h2 id="runtime-title">Choose a language</h2>
       <form method="dialog"><button>Close</button></form>
     </header>
     <label for="runtime-search">Find a language</label>
-    <input id="runtime-search" type="search" placeholder="Search runtimes" autocomplete="off">
+    <input id="runtime-search" type="search" placeholder="Search languages and databases" autocomplete="off">
     <div id="runtime-list">
-      <button type="button" data-runtime="javascript" data-search="javascript js browser">JavaScript <small>Browser runner</small></button>
-      <button type="button" data-runtime="web" data-search="html css javascript js website web preview">HTML / CSS / JS <small>Website preview</small></button>
-      <button type="button" data-runtime="sqlite" data-search="sqlite sql database queries">SQLite <small>Browser database</small></button>
-      <button type="button" data-runtime="python" data-search="python py browser">Python <small>Browser runner</small></button>
-      <button type="button" data-runtime="java" data-hosted data-search="java compiler">Java <small>Checking setup</small></button>
-      <button type="button" data-runtime="c" data-hosted data-search="c compiler">C <small>Checking setup</small></button>
-      <button type="button" data-runtime="cpp" data-hosted data-search="c++ cpp compiler">C++ <small>Checking setup</small></button>
+      <section class="runtime-group"><h3>Programming</h3><div class="runtime-grid">
+        <button type="button" data-runtime="python" data-search="python py browser"><img src="logos/python.svg" alt="" width="32" height="32"><span>Python</span><small>Browser runner</small></button>
+        <button type="button" data-runtime="java" data-hosted data-search="java compiler"><img src="logos/java.svg" alt="" width="32" height="32"><span>Java</span><small>Checking setup</small></button>
+        <button type="button" data-runtime="c" data-hosted data-search="c compiler"><img src="logos/c.svg" alt="" width="32" height="32"><span>C</span><small>Checking setup</small></button>
+        <button type="button" data-runtime="cpp" data-hosted data-search="c++ cpp compiler"><img src="logos/cpp.svg" alt="" width="32" height="32"><span>C++</span><small>Checking setup</small></button>
+        <button type="button" data-runtime="javascript" data-search="javascript js browser"><img src="logos/javascript.svg" alt="" width="32" height="32"><span>JavaScript</span><small>Browser runner</small></button>
+        <button type="button" data-runtime="typescript" data-hosted data-search="typescript ts compiler"><img src="logos/typescript.svg" alt="" width="32" height="32"><span>TypeScript</span><small>Checking setup</small></button>
+        <button type="button" data-runtime="go" data-hosted data-search="go golang compiler"><img src="logos/go.svg" alt="" width="32" height="32"><span>Go</span><small>Checking setup</small></button>
+        <button type="button" data-runtime="rust" data-hosted data-search="rust rs compiler"><img src="logos/rust.svg" alt="" width="32" height="32"><span>Rust</span><small>Checking setup</small></button>
+        <button type="button" data-runtime="csharp" data-hosted data-search="c# csharp dotnet compiler"><img src="logos/csharp.svg" alt="" width="32" height="32"><span>C#</span><small>Checking setup</small></button>
+      </div></section>
+      <section class="runtime-group"><h3>Web</h3><div class="runtime-grid">
+        <button type="button" data-runtime="html" data-search="html website web preview"><img src="logos/web.svg" alt="" width="32" height="32"><span>HTML</span><small>Website preview</small></button>
+        <button type="button" data-runtime="css" data-search="css stylesheet web"><img src="logos/css.svg" alt="" width="32" height="32"><span>CSS</span><small>Stylesheet</small></button>
+        <button type="button" data-runtime="nodejs" data-hosted data-search="nodejs node.js javascript server"><img src="logos/nodejs.svg" alt="" width="32" height="32"><span>Node.js</span><small>Checking setup</small></button>
+      </div></section>
+      <section class="runtime-group"><h3>Databases</h3><div class="runtime-grid">
+        <button type="button" data-runtime="sqlite" data-search="sqlite sql database queries"><img src="logos/sqlite.svg" alt="" width="32" height="32"><span>SQLite</span><small>Browser database</small></button>
+        <button type="button" data-runtime="postgresql" data-hosted data-search="postgresql postgres pgsql sql database"><img src="logos/postgresql.svg" alt="" width="32" height="32"><span>PostgreSQL</span><small>Checking setup</small></button>
+      </div></section>
     </div>
     <p id="runtime-empty" hidden>No matching runtimes.</p>
   </dialog>
@@ -59,6 +79,11 @@
       <button id="close-share" type="button">Close</button>
     </div>
     <p id="share-status" role="status"></p>
+    <button id="share-workspace" type="button" hidden>Share workspace</button>
+  </section>
+  <section id="shared-workspace" class="snapshot-panel" hidden>
+    <p id="shared-workspace-status" role="status">This link contains a workspace you can open as a local copy.</p>
+    <button id="open-shared-workspace" type="button">Open workspace copy</button>
   </section>
   <div id="snapshot-notice" class="snapshot-panel snapshot-notice" hidden>
     <p id="snapshot-message"></p>
@@ -70,26 +95,53 @@
   <div id="project-layout" class="project-layout">
   <aside id="explorer" class="explorer" aria-labelledby="explorer-title" hidden>
     <header class="explorer-header">
-      <h2 id="explorer-title">Files</h2>
-      <button id="new-file" type="button">New file</button>
+      <h2 id="explorer-title">Explorer</h2>
+      <button id="new-file" type="button" title="New file" aria-label="New file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6M13 3v6h6m-6-6 6 6v3m-2 3v6m-3-3h6"/></svg></button>
+      <button id="new-folder" type="button" title="New folder" aria-label="New folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v4m-5 2v6m-3-3h6"/></svg></button>
     </header>
-    <nav id="file-tree" aria-label="Project files"></nav>
-    <button id="rename-file" type="button">Rename active file</button>
+    <div id="project-tools">
+      <label for="project-select">Workspace</label>
+      <div class="workspace-select-row">
+        <select id="project-select"></select>
+        <button id="zip-actions" type="button" popovertarget="zip-menu" title="Workspace ZIP actions" aria-label="Workspace ZIP actions">⋯</button>
+        <div id="zip-menu" class="explorer-popover" popover>
+          <button id="import-zip" type="button" popovertarget="zip-menu" popovertargetaction="hide">Import workspace ZIP</button>
+          <button id="export-zip" type="button" popovertarget="zip-menu" popovertargetaction="hide">Export workspace ZIP</button>
+        </div>
+      </div>
+      <input id="zip-file" type="file" accept=".zip,application/zip" hidden>
+      <p id="zip-status" role="status"></p>
+    </div>
+    <div class="explorer-header explorer-tools">
+      <button id="search-project" type="button" title="Search files" aria-label="Search files"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+      <button id="run-history" type="button" title="Run history" aria-label="Run history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V6m0 6h6m3-5v5l3 2"/></svg></button>
+    </div>
     <form id="path-form" hidden>
       <label for="file-path">File path</label>
       <input id="file-path" required maxlength="160" placeholder="src/app.js" spellcheck="false">
       <div class="actions"><button type="submit">Save path</button><button id="cancel-path" type="button">Cancel</button></div>
       <p id="path-error" role="alert"></p>
     </form>
+    <nav id="file-tree" aria-label="Project files"></nav>
+    <div id="file-menu" class="explorer-popover" popover aria-label="File actions">
+      <button id="rename-file" type="button">Rename</button>
+      <button id="download-tree-file" type="button">Download file</button>
+      <button id="copy-file-path" type="button">Copy file path</button>
+    </div>
+    <div id="folder-menu" class="explorer-popover" popover aria-label="Folder actions">
+      <button id="download-folder" type="button">Download folder ZIP</button>
+    </div>
   </aside>
+  <div id="explorer-resizer" class="pane-resizer" role="separator" tabindex="0" aria-label="Resize Explorer" aria-orientation="vertical"></div>
   <section class="workspace" aria-labelledby="filename">
     <header class="file-bar">
       <h2 id="filename"><span class="file-icon" aria-hidden="true">JS</span> scratch.js</h2>
-      <span class="language">JavaScript</span>
+      <span class="language" hidden>JavaScript</span><div class="actions editor-actions"><button id="runtimes" type="button" aria-haspopup="dialog" aria-controls="runtime-catalog" hidden><span>JavaScript</span></button><button id="download" type="button" title="Download file" aria-label="Download file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></button><button id="run" type="button" class="primary" title="Ctrl or Command + Enter">Run</button><button id="stop-run" type="button" hidden>Stop</button></div>
     </header>
     <nav id="file-tabs" class="file-tabs" aria-label="Open files" hidden></nav>
+    <p id="empty-editor" hidden>Open a file from Explorer or choose a language.</p>
     <div class="editor-surface">
-      <textarea id="source" aria-label="JavaScript source" spellcheck="false">// Edit this example or start with your own code.
+      <textarea id="source" aria-label="Source code" spellcheck="false">// Edit this example or start with your own code.
 const tasks = [
   { title: "Write a reproduction", done: true },
   { title: "Share the fix", done: false },
@@ -108,27 +160,8 @@ console.log(openTasks.map((task) => task.title));
       <span id="cursor">Ln 1, Col 1</span>
     </footer>
   </section>
-  <section id="website-preview" aria-labelledby="preview-title" hidden>
-    <header class="file-bar">
-      <h2 id="preview-title" tabindex="-1">Website preview</h2>
-      <div class="actions">
-        <button id="refresh-preview" type="button">Refresh</button>
-        <button id="close-preview" type="button">Close</button>
-      </div>
-    </header>
-    <p id="preview-status" role="status"></p>
-    <div id="preview-surface"></div>
-    <div id="preview-console" role="log" aria-label="Website console" hidden></div>
-  </section>
-  </div>
-  <section id="diff-panel" class="snapshot-panel diff-panel" aria-labelledby="diff-title" hidden>
-    <header class="diff-header">
-      <h2 id="diff-title" tabindex="-1">Changes from original</h2>
-      <button id="close-diff" type="button">Close comparison</button>
-    </header>
-    <p id="diff-summary" role="status"></p>
-    <div id="diff-lines" role="region" aria-label="Changed lines" tabindex="0" hidden></div>
-  </section>
+  <div id="dock-resizer" role="separator" tabindex="0" aria-label="Resize editor and console" aria-orientation="vertical"></div>
+  <div id="output-dock"><div class="console-dock-controls"><button id="output-toggle" type="button" aria-controls="output-dock" aria-expanded="false">Console</button></div>
   <section class="console" aria-labelledby="console-title">
     <header class="file-bar">
       <h2 id="console-title" tabindex="-1">Console</h2>
@@ -143,6 +176,54 @@ console.log(openTasks.map((task) => task.title));
       <p class="placeholder">Run your code to see output here.</p>
     </div>
   </section>
+  <section id="website-preview" aria-labelledby="preview-title" hidden>
+    <header class="file-bar">
+      <h2 id="preview-title" tabindex="-1">Website preview</h2>
+      <div class="actions">
+        <button id="refresh-preview" type="button">Refresh</button>
+        <button id="close-preview" type="button">Close</button>
+      </div>
+    </header>
+    <p id="preview-status" role="status"></p>
+    <div id="preview-surface"></div>
+    <div id="preview-console" role="log" aria-label="Website console" hidden></div>
+  </section>
+  </div>
+  </div>
+  <section id="diff-panel" class="snapshot-panel diff-panel" aria-labelledby="diff-title" hidden>
+    <header class="diff-header">
+      <h2 id="diff-title" tabindex="-1">Changes from original</h2>
+      <button id="close-diff" type="button">Close comparison</button>
+    </header>
+    <p id="diff-summary" role="status"></p>
+    <div id="diff-lines" role="region" aria-label="Changed lines" tabindex="0" hidden></div>
+  </section>
+
+  <footer class="workbench-footer">
+    <button id="terminal-toggle" type="button" aria-expanded="false" aria-controls="terminal-panel" hidden>Terminal</button>
+
+    <details class="workbench-more">
+      <summary>More</summary>
+      <div><a href="https://github.com/Chandanbh07/Tracepad/issues/new" target="_blank" rel="noopener noreferrer">Report a bug</a>
+      <a href="https://github.com/Chandanbh07/Tracepad" target="_blank" rel="noopener noreferrer">Source and documentation</a></div>
+    </details>
+
+  </footer>
+  <div id="terminal-resizer" class="pane-resizer" role="separator" tabindex="0" aria-label="Resize Terminal" aria-orientation="horizontal" hidden></div>
+  <section id="terminal-panel" class="console" aria-labelledby="terminal-title" hidden>
+    <header class="file-bar"><h2 id="terminal-title">Linux terminal</h2>
+      <a id="terminal-launch" href="https://copy.sh/v86/?profile=buildroot" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+    </header>
+    <p class="terminal-note">This browser VM has its own filesystem. Closing or refreshing Tracepad ends the session.</p>
+    <div id="terminal-surface"></div>
+  </section>
+  <dialog id="workbench-dialog" aria-labelledby="workbench-dialog-title">
+    <header class="diff-header"><h2 id="workbench-dialog-title"></h2>
+      <form method="dialog"><button>Close</button></form></header>
+    <label id="workspace-search-label" for="workspace-search">File name or content</label>
+    <input id="workspace-search" type="search" autocomplete="off">
+    <div id="workbench-results"></div>
+  </dialog>
 </main>
 </body>
 </html>

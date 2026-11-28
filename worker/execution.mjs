@@ -1,6 +1,17 @@
 const endpoint = "https://api.onecompiler.com/v1/run";
 const maxRequest = 96 * 1024;
-const hostedFiles = Object.freeze({ python: "main.py", java: "Main.java", c: "main.c", cpp: "main.cpp" });
+const hostedFiles = Object.freeze({
+  python: "main.py",
+  java: "Main.java",
+  c: "main.c",
+  cpp: "main.cpp",
+  nodejs: "index.js",
+  typescript: "index.ts",
+  go: "main.go",
+  rust: "main.rs",
+  csharp: "Program.cs",
+  postgresql: "query.sql",
+});
 
 function json(payload, status = 200) {
   return Response.json(payload, { status, headers: { "Cache-Control": "no-store" } });

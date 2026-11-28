@@ -156,5 +156,5 @@ function setupWebsitePreview(files, getActivePath) {
     timer = setTimeout(render, 450);
   }
 
-  return { show, schedule };
+  return { show, close, schedule };
 }

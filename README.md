@@ -55,3 +55,13 @@ Choose **Runtimes → SQLite** to open a starter query. **Run SQLite** executes 
 ## Hosted Java, C, and C++
 
 Choose a language from **Runtimes** to open a starter program. The runner sends the active source file and standard input to OneCompiler. Set `ONECOMPILER_API_KEY` as a runtime secret in the private Sites deployment to enable compilation. The catalog shows **Setup required** until the secret is present. The starter files and syntax highlighting are available without the secret.
+
+## ZIP projects
+
+Use **Import ZIP** in the file explorer to open a ZIP of UTF-8 text files. Folder paths are preserved. Every import gets a separate local workspace, and the **Workspace** menu switches between it and your original files. Use **Export ZIP** to download all files from the selected workspace. Archives can be up to 2 MB, with up to 200 files and 1 MB of uncompressed text per project.
+
+Node.js, TypeScript, Go, Rust, C#, and PostgreSQL use the same hosted runner. Use the runtime picker to create a starter, or open a matching file. Use `.node.js` to select Node.js execution and `.pgsql` for PostgreSQL. Regular `.js` and `.sql` files continue to use the browser JavaScript and SQLite runtimes.
+
+## Public demo
+
+The standalone public homepage and browser editor are in `demo/dist/`. Serve that directory as a static site. The public editor uses browser-based runtimes and sample code. The main application and hosted runner are in `dist/` and `worker/`.

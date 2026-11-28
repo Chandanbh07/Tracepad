@@ -1,19 +1,23 @@
 const snapshotPrefix = "#snapshot=";
+const snippetPrefix = "#snippet=";
 const snapshotUrlLimit = 16000;
 
 function readSnapshot(hash) {
-  if (!hash.startsWith(snapshotPrefix)) return null;
+  if (!hash.startsWith(snapshotPrefix) && !hash.startsWith(snippetPrefix)) return null;
   try {
     if (hash.length > snapshotUrlLimit) throw new RangeError();
-    return { code: decodeURIComponent(hash.slice(snapshotPrefix.length)) };
+    if (hash.startsWith(snapshotPrefix)) return { code: decodeURIComponent(hash.slice(snapshotPrefix.length)) };
+    const snippet = JSON.parse(decodeURIComponent(hash.slice(snippetPrefix.length)));
+    if (typeof snippet.code !== "string" || typeof snippet.path !== "string" || snippet.path.length > 160) throw new TypeError();
+    return snippet;
   } catch {
     return { invalid: true };
   }
 }
 
-function makeSnapshotUrl(href, code) {
+function makeSnapshotUrl(href, code, path) {
   const url = new URL(href);
-  url.hash = snapshotPrefix + encodeURIComponent(code);
+  url.hash = path ? snippetPrefix + encodeURIComponent(JSON.stringify({ path, code })) : snapshotPrefix + encodeURIComponent(code);
   if (url.href.length > snapshotUrlLimit) throw new RangeError();
   return url.href;
 }
@@ -29,7 +33,7 @@ function setupSnapshotSharing(readCode, snapshot) {
     panel.hidden = false;
     share.setAttribute("aria-expanded", "true");
     try {
-      field.value = makeSnapshotUrl(window.location.href, readCode());
+      field.value = makeSnapshotUrl(window.location.href, readCode(), share.dataset.path || snapshot?.path);
       copy.disabled = false;
       status.textContent = "Anyone with site access and this link can read the code in this snapshot.";
       field.focus();
@@ -72,6 +76,6 @@ function setupSnapshotSharing(readCode, snapshot) {
   }
 
   window.addEventListener("hashchange", () => {
-    if (snapshot || window.location.hash.startsWith(snapshotPrefix)) window.location.reload();
+    if (snapshot || readSnapshot(window.location.hash)) window.location.reload();
   });
 }

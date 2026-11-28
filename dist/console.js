@@ -13,10 +13,17 @@ function showRunStatus(status) {
   runFeedback.hidden = false;
 }
 
-function appendOutput(text, kind) {
+function appendOutput(text, kind, location) {
   const line = document.createElement("p");
   line.textContent = text;
   if (kind === "error" || kind === "warn") line.className = kind;
+  if (location?.path && Number.isInteger(location.line) && location.line > 0) {
+    const jump = document.createElement("button");
+    jump.type = "button";
+    jump.textContent = location.path + ":" + location.line;
+    jump.addEventListener("click", () => output.dispatchEvent(new CustomEvent("tracepad:jump", { detail: location })));
+    line.append(" ", jump);
+  }
   output.append(line);
   output.scrollTop = output.scrollHeight;
 }
@@ -25,6 +32,7 @@ function runCode() {
   if (activeRun || runButton.dataset.unsupported) return;
 
   const code = readCode();
+  const path = document.querySelector("#share").dataset.path;
   if (runButton.dataset.hosted) return runHostedCode(runButton.dataset.hosted, code);
   const runtime = runButton.dataset.runtime;
   const python = runtime === "python";
@@ -39,7 +47,7 @@ function runCode() {
   frame.setAttribute("sandbox", "allow-scripts");
   if (python) frame.srcdoc = pythonSandboxDocument;
   else if (sqlite) frame.srcdoc = sqliteSandboxDocument;
-  else frame.src = "sandbox.html";
+  else frame.src = "sandbox.html?v=debug-1";
   output.replaceChildren();
   runButton.disabled = true;
   showRunStatus(loadsRuntime ? "Loading " + runtimeName : "Running");
@@ -49,7 +57,7 @@ function runCode() {
   let messages = 0;
   let timer;
 
-  function finish(status, message) {
+  function finish(status, message, location) {
     if (activeRun !== frame) return;
     clearTimeout(timer);
     channel.port1.close();
@@ -59,7 +67,7 @@ function runCode() {
     stopRunButton.hidden = true;
     stopActiveRun = null;
     showRunStatus(status);
-    if (message) appendOutput(message, status === "Finished" ? "" : "error");
+    if (message) appendOutput(message, status === "Finished" ? "" : "error", location);
   }
 
   function transferCode() {
@@ -78,7 +86,8 @@ function runCode() {
       return;
     }
     if (data?.type === "failed") {
-      finish("Failed", typeof data.text === "string" ? data.text.slice(0, 4000) : "Execution failed.");
+      finish("Failed", typeof data.text === "string" ? data.text.slice(0, 4000) : "Execution failed.",
+        python || sqlite ? undefined : { path, line: data.line, column: data.column });
       return;
     }
     if (data?.type !== "log" || typeof data.text !== "string") return;

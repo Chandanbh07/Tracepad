@@ -22,7 +22,7 @@ const editor = window.CodeMirror?.fromTextArea(source, {
   indentUnit: 2,
   autoCloseBrackets: true,
   inputStyle: "contenteditable",
-  screenReaderLabel: "JavaScript source",
+  screenReaderLabel: "Source code",
   extraKeys: {
     Tab: (instance) => instance.somethingSelected()
       ? instance.indentSelection("add")
@@ -65,13 +65,16 @@ if (editor) {
   source.addEventListener("selectionchange", updatePosition);
 }
 
-document.querySelector("#download").addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([readCode()], { type: "text/javascript" }));
+function downloadTextFile(content, filename) {
+  const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = document.querySelector("#download").dataset.filename || "scratch.js";
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.querySelector("#download").addEventListener("click", (event) => {
+  downloadTextFile(readCode(), event.currentTarget.dataset.filename || "scratch.js");
 });
 
 setupSnapshotSharing(readCode, snapshot);
