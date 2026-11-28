@@ -35,6 +35,9 @@ export async function executionApi(request, env, callProvider = (url, options) =
   if (url.pathname !== "/api/run" || request.method !== "POST") return json({ error: "Unsupported request." }, 405);
   if (request.headers.get("origin") !== url.origin) return json({ error: "Run code from the Tracepad editor." }, 403);
   if (!apiKey) return json({ error: "Hosted compilation has not been configured." }, 503);
+  if (!/^[\x21-\x7e]+$/.test(apiKey)) {
+    return json({ error: "The stored OneCompiler key contains unsupported characters. Copy the raw key again." }, 503);
+  }
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
     return json({ error: "Expected a JSON request." }, 415);
   }
@@ -81,10 +84,10 @@ export async function executionApi(request, env, callProvider = (url, options) =
     const category = /illegal invocation/i.test(error.message) ? "fetch receiver" :
       error.name === "TimeoutError" || error.name === "AbortError" ? "timeout" :
       error instanceof SyntaxError ? "response format" : "transport";
-    const message = stage === "fetch" && !/header|value|byte/i.test(error.message ?? "")
+    const details = stage === "fetch"
       ? String(error.message ?? "").replaceAll(apiKey, "[redacted]").slice(0, 180)
       : "";
-    console.error("Hosted compiler request failed:", stage, category, message);
+    console.error("Hosted compiler request failed:", stage, category, details);
     return json({ error: "The execution provider is unavailable or timed out." }, 502);
   } finally {
     clearTimeout(timer);
