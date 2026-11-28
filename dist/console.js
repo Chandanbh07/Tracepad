@@ -23,7 +23,8 @@ function runCode() {
   frame.hidden = true;
   frame.title = python ? "Python sandbox" : "JavaScript sandbox";
   frame.setAttribute("sandbox", "allow-scripts");
-  frame.src = python ? "python-sandbox.html" : "sandbox.html";
+  if (python) frame.srcdoc = pythonSandboxDocument;
+  else frame.src = "sandbox.html";
   output.replaceChildren();
   runButton.disabled = true;
   runStatus.textContent = python ? "Loading Python" : "Running";

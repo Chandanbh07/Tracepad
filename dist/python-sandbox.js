@@ -1,9 +1,9 @@
-<!doctype html>
+const pythonSandboxDocument = String.raw`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.29.3/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.29.3/full/; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; base-uri 'none'; form-action 'none'">
 <title>Tracepad Python sandbox</title>
 </head>
 <body>
@@ -11,11 +11,11 @@
 async function pythonWorker() {
   const send = self.postMessage.bind(self);
   Object.defineProperty(self, "postMessage", { value: undefined });
-  const runtimeUrl = "https://cdn.jsdelivr.net/pyodide/v0.29.3/full/";
+  const runtimeUrl = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
   self.addEventListener("message", async ({ data }) => {
     let python;
     try {
-      const { loadPyodide } = await import(runtimeUrl + "pyodide.mjs");
+      importScripts(runtimeUrl + "pyodide.js");
       python = await loadPyodide({ indexURL: runtimeUrl });
     } catch {
       send({ type: "failed", text: "Python could not load. Check your connection and try again." });
@@ -49,24 +49,29 @@ window.addEventListener("message", (event) => {
   const url = URL.createObjectURL(new Blob(["(" + pythonWorker.toString() + ")()"], { type: "text/javascript" }));
   let worker;
   try {
-    worker = new Worker(url, { type: "module" });
+    worker = new Worker(url);
     worker.addEventListener("message", ({ data }) => {
+      URL.revokeObjectURL(url);
       port.postMessage(data);
       if (data.type === "done" || data.type === "failed") worker.terminate();
     });
-    worker.addEventListener("error", () => {
+    worker.addEventListener("error", (event) => {
+      event.preventDefault();
+      URL.revokeObjectURL(url);
       port.postMessage({ type: "failed", text: "The Python worker could not start." });
       worker.terminate();
     });
-    window.addEventListener("pagehide", () => worker.terminate(), { once: true });
+    window.addEventListener("pagehide", () => {
+      worker.terminate();
+      URL.revokeObjectURL(url);
+    }, { once: true });
     worker.postMessage({ code: event.data.code, stdin: event.data.stdin });
   } catch {
     port.postMessage({ type: "failed", text: "This browser could not start the Python sandbox." });
     worker?.terminate();
-  } finally {
     URL.revokeObjectURL(url);
   }
 }, { once: true });
 </script>
 </body>
-</html>
+</html>`;
