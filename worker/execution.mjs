@@ -58,7 +58,7 @@ export async function executionApi(request, env, callProvider = (url, options) =
   try {
     const response = await callProvider(endpoint, {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
       body: JSON.stringify({
         language: input.language,
@@ -84,10 +84,7 @@ export async function executionApi(request, env, callProvider = (url, options) =
     const category = /illegal invocation/i.test(error.message) ? "fetch receiver" :
       error.name === "TimeoutError" || error.name === "AbortError" ? "timeout" :
       error instanceof SyntaxError ? "response format" : "transport";
-    const details = stage === "fetch"
-      ? String(error.message ?? "").replaceAll(apiKey, "[redacted]").slice(0, 180)
-      : "";
-    console.error("Hosted compiler request failed:", stage, category, details);
+    console.error("Hosted compiler request failed:", stage, category);
     return json({ error: "The execution provider is unavailable or timed out." }, 502);
   } finally {
     clearTimeout(timer);
