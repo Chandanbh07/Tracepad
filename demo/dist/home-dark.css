@@ -8,24 +8,12 @@
 [data-theme="dark"] .site-header { background: #141517; }
 [data-theme="dark"] .hero,
 [data-theme="dark"] .workflow { background: #1b1c1f; }
-[data-theme="dark"] .hero-grid { padding-block: clamp(3rem, 6.5vw, 6rem); }
-[data-theme="dark"] .hero h1 {
-  max-width: 12ch;
-  font-size: clamp(2.8rem, 5.2vw, 5.25rem);
-  font-weight: 720;
-  letter-spacing: -.055em;
-  line-height: 1.02;
-}
-[data-theme="dark"] .hero h1 br { display: none; }
-[data-theme="dark"] .hero h1 em { color: inherit; }
-[data-theme="dark"] .hero-copy p { margin-top: 1.2rem; max-width: 42ch; }
 [data-theme="dark"] .button { background: #e0d8ee; color: #211c28; }
 [data-theme="dark"] .button:hover { background: #f0eaf7; }
 [data-theme="dark"] .code-preview {
   background: #17181b;
   border-color: var(--line);
   box-shadow: none;
-  border-radius: .65rem;
 }
 [data-theme="dark"] .code-preview figcaption {
   background: #232429;
