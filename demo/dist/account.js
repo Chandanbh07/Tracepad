@@ -1,4 +1,4 @@
-import { getAuthClient } from "./auth-client.js";
+import { getAuthClient, getAuthProviders } from "./auth-client.js";
 
 const status = document.querySelector("#account-status");
 const methods = document.querySelector("#account-methods");
@@ -27,6 +27,8 @@ async function initialize() {
     form.elements.password.autocomplete = creating ? "new-password" : "current-password";
   });
   for (const button of document.querySelectorAll("[data-provider]")) {
+    button.disabled = true;
+    button.hidden = true;
     button.addEventListener("click", async () => {
       button.disabled = true;
       try {
@@ -41,6 +43,12 @@ async function initialize() {
       }
     });
   }
+  getAuthProviders().then((providers) => {
+    for (const button of document.querySelectorAll("[data-provider]")) {
+      const enabled = providers[button.dataset.provider] === true;
+      button.hidden = button.disabled = !enabled;
+    }
+  }).catch(() => {});
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     emailSubmit.disabled = mode.disabled = true;
