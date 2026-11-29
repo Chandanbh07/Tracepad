@@ -69,3 +69,9 @@ The standalone public homepage and browser editor are in `demo/dist/`. Serve tha
 ### Public sign-in setup
 
 Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the deployment environment. Use the publishable key beginning with `sb_publishable_`. Configure Google and GitHub in Supabase Authentication, enable email/password, and allow `https://tracepad-five.vercel.app/account.html` as a redirect URL. The account page leaves guest editing available while sign-in is unconfigured.
+
+### Clerk cutover on Vercel
+
+Create a Clerk application and enable Google, GitHub, and email/password in Clerk as needed. Add `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` to the Vercel environment you want to test. Set `AUTH_PROVIDER=clerk` in that environment and redeploy. The compiler still uses the existing `ONECOMPILER_API_KEY` and verifies the selected provider’s session before running code.
+
+Remove `AUTH_PROVIDER` and redeploy to switch back to Supabase while its variables are still configured. Existing Supabase accounts and sessions are separate from Clerk.

@@ -1,4 +1,4 @@
-import { getAuthClient, getAuthProviders } from "./auth-client.js";
+import { getAuthClient, getAuthProviders, getClerk, readAuthConfig } from "./auth-client.js";
 
 const status = document.querySelector("#account-status");
 const title = document.querySelector("#account-title");
@@ -12,7 +12,31 @@ const isAuthCallback = new URLSearchParams(location.search).has("code");
 let creating = false;
 
 async function initialize() {
-  const client = await getAuthClient();
+  const config = await readAuthConfig();
+  if (config?.provider === "clerk") {
+    const clerk = await getClerk(config);
+    if (clerk.isSignedIn) {
+      title.textContent = "Your Tracepad account";
+      status.textContent = "You’re signed in.";
+      signOut.hidden = false;
+      signOut.addEventListener("click", async () => {
+        try { await clerk.signOut({ redirectUrl: "/account.html" }); }
+        catch { status.textContent = "Could not sign out. Please try again."; }
+      });
+      return;
+    }
+    status.textContent = "";
+    const mount = document.createElement("div");
+    methods.before(mount);
+    const options = { routing: "hash", forceRedirectUrl: "/editor.html" };
+    if (new URLSearchParams(location.search).get("mode") === "signup") {
+      clerk.mountSignUp(mount, { ...options, signInUrl: "/account.html" });
+    } else {
+      clerk.mountSignIn(mount, { ...options, signUpUrl: "/account.html?mode=signup" });
+    }
+    return;
+  }
+  const client = config ? await getAuthClient(config) : null;
   if (!client) {
     status.textContent = "Account sign-in is awaiting configuration. You can use the editor as a guest.";
     return;

@@ -161,13 +161,12 @@ async function runHostedCode(language, code) {
   }
 
   try {
-    const { getAuthClient } = await import("./auth-client.js");
-    const auth = await getAuthClient();
-    const session = (await auth?.auth.getSession())?.data.session;
-    if (!session) return finish("Sign in required", "Sign in to Tracepad to use the hosted compiler.");
+    const { getSessionToken } = await import("./auth-client.js");
+    const token = await getSessionToken();
+    if (!token) return finish("Sign in required", "Sign in to Tracepad to use the hosted compiler.");
     const response = await fetch("/api/run", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({ language, code, stdin: document.querySelector("#python-input").value }),
       signal,
     });
