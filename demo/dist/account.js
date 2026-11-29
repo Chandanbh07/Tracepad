@@ -40,7 +40,11 @@ async function initialize() {
       button.disabled = true;
       try {
         const { error } = await client.auth.signInWithOAuth({
-          provider: button.dataset.provider, options: { redirectTo },
+          provider: button.dataset.provider,
+          options: {
+            redirectTo,
+            queryParams: button.dataset.provider === "google" ? { prompt: "select_account" } : undefined,
+          },
         });
         if (error) status.textContent = "This sign-in provider is unavailable.";
       } catch {
