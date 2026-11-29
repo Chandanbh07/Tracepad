@@ -155,6 +155,14 @@ button:disabled { opacity: .55; cursor: default; }
 #runtime-list small { color: var(--muted); text-align: end; }
 #python-input-panel { padding: .75rem 1rem; border-bottom: 1px solid var(--border); }
 #python-input { font-family: var(--mono); resize: vertical; }
+#stdin-options summary { cursor: pointer; font-size: .875rem; font-weight: 600; }
+#stdin-options summary span { color: var(--muted); font-weight: 400; margin-inline-start: .35rem; }
+#stdin-options textarea { margin-top: .6rem; }
+#run-progress { display: flex; align-items: center; gap: .65rem; padding: .85rem 1rem; font-size: .875rem; color: var(--muted); border-bottom: 1px solid var(--border); }
+#run-progress[hidden] { display: none; }
+#run-progress span { width: .95rem; height: .95rem; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: run-spin .85s linear infinite; }
+@keyframes run-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #run-progress span { animation: none; } }
 #python-note { margin: .4rem 0 0; font-size: .875rem; color: var(--muted); }
 
 #run-feedback { align-self: center; color: var(--accent); font-size: .875rem; text-underline-offset: .2em; }

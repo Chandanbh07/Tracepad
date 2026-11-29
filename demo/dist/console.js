@@ -6,6 +6,29 @@ let activeRun;
 let stopActiveRun;
 const stopRunButton = document.querySelector("#stop-run");
 const runFeedback = document.querySelector("#run-feedback");
+const runProgress = document.querySelector("#run-progress");
+const stdinInput = document.querySelector("#python-input");
+const stdinOptions = document.querySelector("#stdin-options");
+
+function showRunProgress(message) {
+  runProgress.hidden = !message;
+  runProgress.querySelector("strong").textContent = message;
+  if (message) {
+    showRunStatus(message);
+    if (document.querySelector("#website-preview").hidden &&
+        document.querySelector("#project-layout").classList.contains("output-collapsed")) {
+      setDockPanel("output", document.querySelector("#output-toggle"), true);
+    }
+  }
+}
+
+function requestStandardInput(stdin, path) {
+  appendOutput((stdin ? "Add the remaining lines" : "Enter a value") +
+    " in Standard input, then run again.", "warn");
+  if (document.querySelector("#share").dataset.path !== path) return;
+  stdinOptions.open = true;
+  stdinInput.focus();
+}
 
 function showRunStatus(status) {
   runStatus.textContent = status;
@@ -50,13 +73,13 @@ function runCode() {
     }
     return;
   }
-  if (runButton.dataset.hosted) return runHostedCode(runButton.dataset.hosted, code);
+  if (runButton.dataset.hosted) return runHostedCode(runButton.dataset.hosted, code, path);
   const runtime = runButton.dataset.runtime;
   const python = runtime === "python";
   const sqlite = runtime === "sqlite";
   const runtimeName = python ? "Python" : sqlite ? "SQLite" : "JavaScript";
   const loadsRuntime = python || sqlite;
-  const stdin = python ? document.querySelector("#python-input").value : "";
+  const stdin = python ? stdinInput.value : "";
   const frame = document.createElement("iframe");
   const channel = new MessageChannel();
   frame.hidden = true;
@@ -67,7 +90,7 @@ function runCode() {
   else frame.src = "sandbox.html?v=debug-1";
   output.replaceChildren();
   runButton.disabled = true;
-  showRunStatus(loadsRuntime ? "Loading " + runtimeName : "Running");
+  showRunProgress(loadsRuntime ? "Loading " + runtimeName + "…" : "Running…");
   stopRunButton.hidden = false;
   stopActiveRun = () => finish("Stopped", "Run cancelled.");
   activeRun = frame;
@@ -83,6 +106,7 @@ function runCode() {
     runButton.disabled = Boolean(runButton.dataset.unsupported);
     stopRunButton.hidden = true;
     stopActiveRun = null;
+    showRunProgress("");
     showRunStatus(status);
     if (message) appendOutput(message, status === "Finished" ? "" : "error", location);
   }
@@ -93,13 +117,18 @@ function runCode() {
 
   channel.port1.onmessage = ({ data }) => {
     if (data?.type === "ready") {
-      showRunStatus("Running");
+      showRunProgress("Running…");
       clearTimeout(timer);
       timer = setTimeout(() => finish("Timed out", "Execution stopped after 3 seconds."), timeLimit);
       return;
     }
     if (data?.type === "done") {
       finish("Finished", messages === 0 ? "Finished with no console output." : "");
+      return;
+    }
+    if (data?.type === "needs-input") {
+      finish("Input required");
+      requestStandardInput(stdin, path);
       return;
     }
     if (data?.type === "failed") {
@@ -136,7 +165,8 @@ window.addEventListener("keydown", (event) => {
   runCode();
 });
 
-async function runHostedCode(language, code) {
+async function runHostedCode(language, code, path) {
+  const stdin = stdinInput.value;
   const controller = new AbortController();
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]);
   const run = {};
@@ -148,7 +178,7 @@ async function runHostedCode(language, code) {
     finish("Stopped", "Run cancelled in Tracepad.");
   };
   output.replaceChildren();
-  showRunStatus("Running on server");
+  showRunProgress("Running on server…");
 
   function finish(status, message) {
     if (activeRun !== run) return;
@@ -156,6 +186,7 @@ async function runHostedCode(language, code) {
     stopActiveRun = null;
     stopRunButton.hidden = true;
     runButton.disabled = Boolean(runButton.dataset.unsupported);
+    showRunProgress("");
     showRunStatus(status);
     if (message) appendOutput(message, status === "Finished" ? "" : "error");
   }
@@ -167,13 +198,19 @@ async function runHostedCode(language, code) {
     const response = await fetch("/api/run", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ language, code, stdin: document.querySelector("#python-input").value }),
+      body: JSON.stringify({ language, code, stdin }),
       signal,
     });
     const result = await response.json();
     if (activeRun !== run) return;
     if (!response.ok) return finish("Failed", result.error || "Hosted execution failed.");
     if (result.stdout) appendOutput(result.stdout);
+    const diagnostics = [result.stderr, result.exception].join("\n");
+    if (language === "java" && /java\.util\.NoSuchElementException: No line found\s+at java\.base\/java\.util\.Scanner\.nextLine/.test(diagnostics)) {
+      finish("Input required");
+      requestStandardInput(stdin, path);
+      return;
+    }
     if (result.stderr) appendOutput(result.stderr, "error");
     if (result.exception && result.exception !== result.stderr) appendOutput(result.exception, "error");
     finish(result.exception || result.stderr ? "Check output" : "Finished",

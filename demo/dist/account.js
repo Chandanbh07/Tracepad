@@ -2,6 +2,9 @@ import { getAuthClient, getAuthProviders, getClerk, readAuthConfig } from "./aut
 
 const status = document.querySelector("#account-status");
 const title = document.querySelector("#account-title");
+const card = document.querySelector("#account-card");
+const accountEmail = document.querySelector("#account-email");
+const editorLink = document.querySelector("#account-editor");
 const methods = document.querySelector("#account-methods");
 const form = document.querySelector("#account-form");
 const emailSubmit = document.querySelector("#email-submit");
@@ -11,14 +14,22 @@ const redirectTo = new URL("/account.html", location.origin).href;
 const isAuthCallback = new URLSearchParams(location.search).has("code");
 let creating = false;
 
+function showSignedIn(email) {
+  document.title = "Account — Tracepad";
+  title.textContent = "Your Tracepad account";
+  accountEmail.textContent = email || "";
+  accountEmail.hidden = !email;
+  status.textContent = email ? "" : "You’re signed in.";
+  editorLink.className = "button";
+  signOut.hidden = false;
+}
+
 async function initialize() {
   const config = await readAuthConfig();
   if (config?.provider === "clerk") {
     const clerk = await getClerk(config);
     if (clerk.isSignedIn) {
-      title.textContent = "Your Tracepad account";
-      status.textContent = "You’re signed in.";
-      signOut.hidden = false;
+      showSignedIn(clerk.user?.primaryEmailAddress?.emailAddress);
       signOut.addEventListener("click", async () => {
         try { await clerk.signOut({ redirectUrl: "/account.html" }); }
         catch { status.textContent = "Could not sign out. Please try again."; }
@@ -27,8 +38,25 @@ async function initialize() {
     }
     status.textContent = "";
     const mount = document.createElement("div");
+    mount.className = "account-clerk";
+    card.classList.add("account-embedded");
+    title.hidden = true;
     methods.before(mount);
-    const options = { routing: "hash", forceRedirectUrl: "/editor.html" };
+    const options = {
+      routing: "hash",
+      forceRedirectUrl: "/editor.html",
+      appearance: {
+        variables: {
+          colorPrimary: "var(--account-primary)",
+          colorBackground: "var(--account-surface)",
+          colorForeground: "var(--ink)",
+          colorMutedForeground: "var(--muted)",
+          colorInput: "var(--paper)",
+          colorInputForeground: "var(--ink)",
+          fontFamily: "system-ui, sans-serif",
+        },
+      },
+    };
     if (new URLSearchParams(location.search).get("mode") === "signup") {
       clerk.mountSignUp(mount, { ...options, signInUrl: "/account.html" });
     } else {
@@ -46,10 +74,16 @@ async function initialize() {
       location.replace("/editor.html");
       return;
     }
-    title.textContent = session ? "Your Tracepad account" : "Sign in to Tracepad";
     methods.hidden = Boolean(session);
-    signOut.hidden = !session;
-    status.textContent = session ? "You’re signed in." : "";
+    if (session) {
+      showSignedIn(session.user?.email);
+      return;
+    }
+    document.title = "Sign in — Tracepad";
+    title.textContent = "Sign in to Tracepad";
+    accountEmail.hidden = signOut.hidden = true;
+    editorLink.className = "text-link";
+    status.textContent = "";
   });
   mode.addEventListener("click", () => {
     creating = !creating;
@@ -109,5 +143,7 @@ async function initialize() {
 }
 
 initialize().catch(() => {
+  card.classList.remove("account-embedded");
+  title.hidden = false;
   status.textContent = "The sign-in service could not load. You can use the editor as a guest.";
 });

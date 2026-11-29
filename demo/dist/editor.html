@@ -7,7 +7,7 @@
 <meta name="description" content="A browser workspace for editing web projects.">
 <link rel="stylesheet" href="vendor/lib/codemirror.css">
 <link rel="icon" href="tracepad-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=home-link-1">
+<link rel="stylesheet" href="style.css?v=console-feedback-1">
 <script defer src="vendor/lib/codemirror.js"></script>
 <script defer src="vendor/mode/javascript/javascript.js"></script>
 <script defer src="vendor/addon/edit/closebrackets.js"></script>
@@ -23,11 +23,11 @@
 <script defer src="snapshot.js?v=panes-1"></script>
 <script defer src="diff.js"></script>
 <script defer src="editor.js?v=panes-1"></script>
-<script defer src="python-sandbox.js"></script>
+<script defer src="python-sandbox.js?v=console-feedback-1"></script>
 <script defer src="sqlite-sandbox.js"></script>
-<script defer src="console.js?v=hosted-run-1"></script>
+<script defer src="console.js?v=console-feedback-1"></script>
 <script defer src="preview.js?v=panes-1"></script>
-<script defer src="runtimes.js?v=hosted-run-1"></script>
+<script defer src="runtimes.js?v=console-feedback-1"></script>
 <script defer src="vendor/fflate/umd/index.js"></script>
 <script defer src="project-zip.js?v=editor-controls-1"></script>
 <script defer src="site-preferences.js?v=provider-auth-1"></script>
@@ -160,10 +160,13 @@ console.log(openTasks.map((task) => task.title));
       <span id="run-status" role="status">Ready</span>
     </header>
     <div id="python-input-panel" hidden>
-      <label for="python-input">Standard input</label>
-      <textarea id="python-input" maxlength="8000" rows="3" spellcheck="false" placeholder="Input for Python programs that read stdin"></textarea>
-      <p id="python-note">The first run downloads the Python runtime. Your code and input stay in this browser.</p>
+      <details id="stdin-options">
+        <summary>Standard input <span>optional</span></summary>
+        <textarea id="python-input" aria-label="Standard input" aria-describedby="python-note" maxlength="8000" rows="3" spellcheck="false" placeholder="Enter one line per input"></textarea>
+        <p id="python-note"></p>
+      </details>
     </div>
+    <div id="run-progress" hidden aria-hidden="true"><span></span><strong></strong></div>
     <div id="output" role="log" aria-label="Console output" tabindex="0">
       <p class="placeholder">Run your code to see output here.</p>
     </div>

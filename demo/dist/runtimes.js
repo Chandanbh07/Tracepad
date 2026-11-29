@@ -26,7 +26,6 @@ function setupRuntimeCatalog(openRuntime, activeLanguage) {
   const stdinPanel = document.querySelector("#python-input-panel");
 
   const note = document.querySelector("#python-note");
-  const input = document.querySelector("#python-input");
   let hostedReady = false;
 
   async function refreshHostedStatus() {
@@ -56,7 +55,6 @@ function setupRuntimeCatalog(openRuntime, activeLanguage) {
     const hosted = Object.entries(hostedRuntimes).find(([, runtime]) => runtime.label === language)?.[0];
     const runnable = Boolean(hosted) || python || sqlite || language === "JavaScript";
     stdinPanel.hidden = !python && !hosted;
-    input.placeholder = "Input for programs that read stdin";
     note.textContent = python ? "The first run downloads Python. Code and input execute in this browser."
       : hostedReady ? "Running sends the active file and standard input to OneCompiler." : "";
     if (hosted && !hostedReady) {

@@ -11,7 +11,7 @@ window.addEventListener("message", (event) => {
     worker.addEventListener("message", ({ data }) => {
       URL.revokeObjectURL(url);
       port.postMessage(data);
-      if (data.type === "done" || data.type === "failed") worker.terminate();
+      if (data.type === "done" || data.type === "failed" || data.type === "needs-input") worker.terminate();
     });
     worker.addEventListener("error", (event) => {
       event.preventDefault();
@@ -56,11 +56,16 @@ async function pythonWorker() {
     const lines = data.stdin ? data.stdin.split(/\r\n|\r|\n/) : [];
     if (lines.at(-1) === "") lines.pop();
     let nextLine = 0;
+    let reachedEof = false;
     let count = 0;
     const log = (kind) => (text) => {
       if (++count <= 101) send({ type: "log", kind, text: text.slice(0, 4000) });
     };
-    python.setStdin({ stdin: () => lines[nextLine++] ?? null });
+    python.setStdin({ stdin: () => {
+      if (nextLine < lines.length) return lines[nextLine++];
+      reachedEof = true;
+      return null;
+    } });
     python.setStdout({ batched: log("log") });
     python.setStderr({ batched: log("error") });
     send({ type: "ready" });
@@ -68,7 +73,12 @@ async function pythonWorker() {
       await python.runPythonAsync(data.code);
       send({ type: "done" });
     } catch (error) {
-      send({ type: "failed", text: String(error).slice(0, 4000) });
+      const message = String(error);
+      if (reachedEof && /\nEOFError: EOF when reading a line\s*$/.test(message)) {
+        send({ type: "needs-input" });
+      } else {
+        send({ type: "failed", text: message.slice(0, 4000) });
+      }
     }
   }, { once: true });
 }
