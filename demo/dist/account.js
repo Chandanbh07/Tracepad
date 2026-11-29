@@ -4,7 +4,7 @@ const status = document.querySelector("#account-status");
 const title = document.querySelector("#account-title");
 const card = document.querySelector("#account-card");
 const accountEmail = document.querySelector("#account-email");
-const editorLink = document.querySelector("#account-editor");
+const actions = document.querySelector("#account-actions");
 const methods = document.querySelector("#account-methods");
 const form = document.querySelector("#account-form");
 const emailSubmit = document.querySelector("#email-submit");
@@ -20,8 +20,7 @@ function showSignedIn(email) {
   accountEmail.textContent = email || "";
   accountEmail.hidden = !email;
   status.textContent = email ? "" : "You’re signed in.";
-  editorLink.className = "button";
-  signOut.hidden = false;
+  actions.hidden = false;
 }
 
 async function initialize() {
@@ -54,6 +53,21 @@ async function initialize() {
           colorInput: "var(--paper)",
           colorInputForeground: "var(--ink)",
           fontFamily: "system-ui, sans-serif",
+          borderRadius: ".55rem",
+        },
+        elements: {
+          cardBox: { border: "1px solid var(--line)", borderRadius: "1rem", boxShadow: "none" },
+          card: { boxShadow: "none", padding: "clamp(1.25rem, 5vw, 2rem)" },
+          headerTitle: { letterSpacing: "-.035em" },
+          footer: { background: "var(--paper)", borderTop: "1px solid var(--line)" },
+          socialButtonsBlockButton: { boxShadow: "none", border: "1px solid var(--line)" },
+          formFieldInput: { boxShadow: "none", border: "1px solid var(--line)" },
+          formButtonPrimary: {
+            background: "var(--account-primary)",
+            boxShadow: "none",
+            fontWeight: 700,
+            "&:hover:not(:disabled)": { filter: "brightness(.92)" },
+          },
         },
       },
     };
@@ -81,8 +95,7 @@ async function initialize() {
     }
     document.title = "Sign in — Tracepad";
     title.textContent = "Sign in to Tracepad";
-    accountEmail.hidden = signOut.hidden = true;
-    editorLink.className = "text-link";
+    accountEmail.hidden = actions.hidden = true;
     status.textContent = "";
   });
   mode.addEventListener("click", () => {

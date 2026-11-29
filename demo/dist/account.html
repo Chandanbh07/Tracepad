@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in — Tracepad</title>
   <link rel="icon" href="tracepad-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="home.css?v=account-layout-1">
+  <link rel="stylesheet" href="home.css?v=account-layout-2">
   <script defer src="site-preferences.js?v=provider-auth-1"></script>
-  <script type="module" src="account.js?v=account-layout-1"></script>
+  <script type="module" src="account.js?v=account-layout-2"></script>
 </head>
 <body>
   <header class="site-header">
@@ -33,9 +33,9 @@
         <button type="button" class="secondary-button" id="account-mode">Create an account</button>
       </form>
     </div>
-    <div class="account-actions">
-      <a href="/editor.html" class="text-link" id="account-editor">Open editor <span aria-hidden="true">→</span></a>
-      <button type="button" class="secondary-button" id="sign-out" hidden>Sign out</button>
+    <div class="account-actions" id="account-actions" hidden>
+      <a href="/editor.html" class="button">Open editor <span aria-hidden="true">→</span></a>
+      <button type="button" class="secondary-button" id="sign-out">Sign out</button>
     </div>
     </section>
   </main>

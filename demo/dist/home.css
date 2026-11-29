@@ -92,10 +92,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8057
 #account-status:empty{display:none}
 .account-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-top:1.25rem}
 .account-embedded{background:none;border:0;padding:0}
-.account-embedded .account-actions{justify-content:center}
 .account-clerk{display:flex;justify-content:center}
 .account-clerk .cl-rootBox,.account-clerk .cl-cardBox{width:100%;max-width:25rem;min-width:0}
-.account-clerk .cl-cardBox{border:1px solid var(--line);box-shadow:none}
 .account-providers,.account-form{display:grid;gap:.75rem}
 .account-form{margin-top:1.25rem}
 .account-form label{display:grid;gap:.35rem}
