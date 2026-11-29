@@ -1,12 +1,14 @@
 import { getAuthClient, getAuthProviders } from "./auth-client.js";
 
 const status = document.querySelector("#account-status");
+const title = document.querySelector("#account-title");
 const methods = document.querySelector("#account-methods");
 const form = document.querySelector("#account-form");
 const emailSubmit = document.querySelector("#email-submit");
 const mode = document.querySelector("#account-mode");
 const signOut = document.querySelector("#sign-out");
 const redirectTo = new URL("/account.html", location.origin).href;
+const isAuthCallback = new URLSearchParams(location.search).has("code");
 let creating = false;
 
 async function initialize() {
@@ -16,6 +18,11 @@ async function initialize() {
     return;
   }
   client.auth.onAuthStateChange((_event, session) => {
+    if (session && isAuthCallback) {
+      location.replace("/editor.html");
+      return;
+    }
+    title.textContent = session ? "Your Tracepad account" : "Sign in to Tracepad";
     methods.hidden = Boolean(session);
     signOut.hidden = !session;
     status.textContent = session ? "You’re signed in." : "";
