@@ -40,17 +40,22 @@ function browserRuntimeDocument(worker, assets) {
     "<script>(" + startSandboxFrame.toString() + ")(" + worker.toString() + ");</script>";
 }
 
+const pythonRuntimeSources = [
+  "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/",
+  "https://unpkg.com/pyodide@0.27.7/",
+];
+
 async function pythonWorker() {
   const send = self.postMessage.bind(self);
   Object.defineProperty(self, "postMessage", { value: undefined });
-  const runtimeUrl = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+  const runtimeUrl = self.tracepadRuntimeUrl;
   self.addEventListener("message", async ({ data }) => {
     let python;
     try {
       importScripts(runtimeUrl + "pyodide.js");
       python = await loadPyodide({ indexURL: runtimeUrl });
     } catch {
-      send({ type: "failed", text: "Python could not load. Check your connection and try again." });
+      send({ type: "failed", startup: true, text: "Python could not load. Check your connection and try again." });
       return;
     }
     const lines = data.stdin ? data.stdin.split(/\r\n|\r|\n/) : [];
@@ -82,4 +87,11 @@ async function pythonWorker() {
     }
   }, { once: true });
 }
-const pythonSandboxDocument = browserRuntimeDocument(pythonWorker, "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/");
+const pythonSandboxDocuments = pythonRuntimeSources.map((url) =>
+  browserRuntimeDocument(
+    `function () {
+      self.tracepadRuntimeUrl = ${JSON.stringify(url)};
+      (${pythonWorker.toString()})();
+    }`,
+    url,
+  ));

@@ -80,17 +80,22 @@ function runCode() {
   const runtimeName = python ? "Python" : sqlite ? "SQLite" : "JavaScript";
   const loadsRuntime = python || sqlite;
   const stdin = python ? stdinInput.value : "";
+  runInBrowser({ code, path, stdin, python, sqlite, runtimeName, loadsRuntime });
+}
+
+function runInBrowser(run, attempt = 0) {
+  const { code, path, stdin, python, sqlite, runtimeName, loadsRuntime } = run;
   const frame = document.createElement("iframe");
   const channel = new MessageChannel();
   frame.hidden = true;
   frame.title = runtimeName + " sandbox";
   frame.setAttribute("sandbox", "allow-scripts");
-  if (python) frame.srcdoc = pythonSandboxDocument;
+  if (python) frame.srcdoc = pythonSandboxDocuments[attempt];
   else if (sqlite) frame.srcdoc = sqliteSandboxDocument;
   else frame.src = "sandbox.html?v=debug-1";
   output.replaceChildren();
   runButton.disabled = true;
-  showRunProgress(loadsRuntime ? "Loading " + runtimeName + "…" : "Running…");
+  showRunProgress(attempt ? "Loading Python from backup…" : loadsRuntime ? "Loading " + runtimeName + "…" : "Running…");
   stopRunButton.hidden = false;
   stopActiveRun = () => finish("Stopped", "Run cancelled.");
   activeRun = frame;
@@ -115,6 +120,18 @@ function runCode() {
     frame.contentWindow.postMessage({ type: "run", code, stdin }, "*", [channel.port2]);
   }
 
+  function startupFailed(message) {
+    if (activeRun !== frame) return;
+    if (python && attempt + 1 < pythonSandboxDocuments.length) {
+      clearTimeout(timer);
+      channel.port1.close();
+      frame.remove();
+      runInBrowser(run, attempt + 1);
+      return;
+    }
+    finish("Unavailable", message);
+  }
+
   channel.port1.onmessage = ({ data }) => {
     if (data?.type === "ready") {
       showRunProgress("Running…");
@@ -132,6 +149,10 @@ function runCode() {
       return;
     }
     if (data?.type === "failed") {
+      if (data.startup === true && python) {
+        startupFailed(data.text);
+        return;
+      }
       finish("Failed", typeof data.text === "string" ? data.text.slice(0, 4000) : "Execution failed.",
         python || sqlite ? undefined : { path, line: data.line, column: data.column });
       return;
@@ -146,7 +167,7 @@ function runCode() {
   const startupError = loadsRuntime
     ? runtimeName + " did not load. Check your connection and try again."
     : "The JavaScript sandbox did not start.";
-  timer = setTimeout(() => finish("Unavailable", startupError), loadsRuntime ? 35000 : 8000);
+  timer = setTimeout(() => startupFailed(startupError), python ? (attempt ? 60000 : 35000) : sqlite ? 35000 : 8000);
   document.body.append(frame);
 }
 
